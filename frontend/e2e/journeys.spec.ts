@@ -69,6 +69,7 @@ test("a race runs live and can be replayed as a replay", async ({ page }) => {
   await page.goto("/race");
   await page.getByRole("button", { name: "Start race" }).click();
   await page.waitForURL(/race\/\w+$/);
+  await expect(page.getByRole("group", { name: /^Original: \d+ of [1-9]/ })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/in this race|won this race/)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/The verified figure is/)).toBeVisible();
   await page.getByRole("button", { name: "Replay" }).click();

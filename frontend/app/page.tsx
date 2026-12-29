@@ -30,7 +30,7 @@ export default function OverviewPage() {
             { label: "Improved", value: d.improved, note: `${Math.round((100 * d.improved) / Math.max(d.analyzed, 1))}% of queries` },
             { label: "Median speedup", value: speed(d.median_speedup), note: "improved queries only" },
             { label: "Time saved", value: ms(d.saved_ms_per_run), note: "running each improved query once" },
-            { label: "Unsafe changes stopped", value: d.prevented, note: Object.entries(d.prevented_by_reason).sort((a, b) => b[1] - a[1]).slice(0, 1).map(([k, v]) => `${v} ${label(k).toLowerCase()}`) },
+            { label: "Harmful changes stopped", value: d.prevented, note: `${(d.prevented_by_reason.incorrect_results ?? 0) + (d.prevented_by_reason.probe_counterexample ?? 0)} would have changed results` },
           ]} />
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
             <Panel>
@@ -42,7 +42,7 @@ export default function OverviewPage() {
             <Panel>
               <PanelHead title="What makes queries slow" hint="queries affected" />
               <div className="border-b p-3">{d.bottlenecks.length ? <HBars unit="queries" rows={d.bottlenecks.slice(0, 10).map((b) => ({ key: b.code, label: label(b.code), value: b.queries }))} /> : <Empty title="No findings yet" />}</div>
-              <PanelHead title="Unsafe changes stopped" hint="candidates" />
+              <PanelHead title="Harmful changes stopped" hint="candidates" />
               <div className="p-3">{d.prevented ? <HBars unit="candidates" color="var(--bad)" onPick={(k) => router.push(`/graveyard?reason=${k}`)} rows={Object.entries(d.prevented_by_reason).sort((a, b) => b[1] - a[1]).map(([key, value]) => ({ key, label: label(key), value }))} /> : <p className="p-1 text-ink-3">None so far.</p>}</div>
             </Panel>
           </div>

@@ -34,6 +34,8 @@ def run(race_id: str) -> None:
     laps = max(MIN_LAPS, min(MAX_LAPS, int(TARGET_SECONDS * 1000 / max((inv.baseline or {}).get("median_ms", 1), 0.1))))
     out: dict[str, list[dict[str, Any]]] = {"original": [], "optimized": []}
     errors: list[Exception] = []
+    with session() as s:  # known up front, so a live viewer can draw the whole track
+        s.get_one(Race, race_id).laps = laps
     try:
         with sandbox.measuring():
             for n in names.values():
@@ -62,6 +64,8 @@ def run(race_id: str) -> None:
                         lap = {"lap": i + 1, "ms": round(r.ms, 3), "at": round(at, 2), "rows": r.rows, "buffers": r.hit + r.read}
                         out[side].append(lap)
                         events.tick(race_id, side=side, **lap)
+                    # Ticks are not stored, so this lets someone who opens the page late see a side that already finished.
+                    events.emit(race_id, "race", "lane", f"{side.capitalize()} finished", side=side, laps=out[side])
                 except Exception as e:
                     errors.append(e)
 

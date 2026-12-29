@@ -28,7 +28,7 @@ export default function RaceView() {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   useStream(isActive(q.data?.status) ? id : null, {
     onTick: (t) => { setStartedAt((s) => s ?? Date.now() - Number(t.at)); setLive((s) => { const side = t.side as Side; return s[side].some((l) => l.lap === Number(t.lap)) ? s : { ...s, [side]: [...s[side], { lap: Number(t.lap), ms: Number(t.ms), at: Number(t.at), rows: Number(t.rows), buffers: Number(t.buffers) }] }; }); },
-    onEvent: (e) => { if (e.kind === "start") setStartedAt(Date.now()); void client.invalidateQueries({ queryKey: ["race", id] }); },
+    onEvent: (e) => { if (e.kind === "start") setStartedAt(Math.min(Date.now(), Date.parse(e.ts))); if (e.kind === "lane") setLive((s) => ({ ...s, [e.data!.side as Side]: e.data!.laps as Lap[] })); void client.invalidateQueries({ queryKey: ["race", id] }); },
   });
   const cancel = useMutation({ mutationFn: () => post(`/races/${id}/cancel`), onSuccess: () => q.refetch() });
   const again = useMutation({ mutationFn: () => post<Race>(`/investigations/${q.data!.investigation_id}/race`, { candidate_id: q.data!.candidate_id }), onSuccess: (r) => router.push(`/race/${r.id}`) });
@@ -45,7 +45,7 @@ export default function RaceView() {
   const factor = longest / (REPLAY_S * 1000);
 
   return (
-    <Page wide title={r.title ?? "Query race"} description={<>Same moment, separate database copies, {r.laps} laps each. <Link className="text-accent hover:underline" href={`/investigations/${r.investigation_id}/results`}>Full evidence</Link></>}
+    <Page wide title={r.title ?? "Query race"} description={<>Same moment, separate database copies, {r.laps ? `${r.laps} laps each` : "same number of laps"}. <Link className="text-accent hover:underline" href={`/investigations/${r.investigation_id}/results`}>Full evidence</Link></>}
       actions={<>
         {active && <Button variant="danger" onClick={() => cancel.mutate()} disabled={cancel.isPending}><Square />Stop</Button>}
         {res && <Button onClick={() => setReplay(performance.now())} disabled={clock != null}><RotateCcw />Replay</Button>}
@@ -55,12 +55,13 @@ export default function RaceView() {
       <Panel>
         <div className="flex h-11 items-center gap-3 border-b px-4">
           {clock != null ? <Badge tone="warn">Replay</Badge> : active ? <Badge tone="accent">{r.status === "queued" ? "Queued" : "Live"}</Badge> : <Badge>{r.status === "completed" ? "Finished" : "Stopped"}</Badge>}
-          <span className="text-xs text-ink-3" aria-live="polite">{clock != null ? `Stored laps from the finished race, played ${factor >= 1 ? `${factor.toFixed(1)}x faster than` : `${(1 / factor).toFixed(1)}x slower than`} real time` : active ? "Each block is one completed execution. Nothing is interpolated." : "Every block is one real execution."}</span>
+          <span className="text-xs text-ink-3" aria-live="polite">{clock != null ? `Stored laps from the finished race, played ${factor >= 1 ? `${factor.toFixed(1)}x faster than` : `${(1 / factor).toFixed(1)}x slower than`} real time` : r.status === "queued" ? "Starts when the running experiment has finished." : active ? "Each block is one completed execution. Nothing is interpolated." : "Every block is one real execution."}</span>
           <Clock startedAt={active ? startedAt : null} value={clock ?? (res ? longest : null)} />
         </div>
         <div className="flex flex-col gap-6 px-4 py-6">
-          <Lane name="Original" laps={laps.original} of={r.laps} color="bg-before" running={active || clock != null} won={over && res.winner === "original"} />
-          <Lane name="Optimized" laps={laps.optimized} of={r.laps} color="bg-after" running={active || clock != null} won={over && res.winner === "optimized"} />
+          <Lane name="Original" laps={laps.original} of={r.laps} color="bg-before" running={active || clock != null} won={over && res.winner === "original"} share={over ? res.total_ms.original / longest : null} />
+          <Lane name="Optimized" laps={laps.optimized} of={r.laps} color="bg-after" running={active || clock != null} won={over && res.winner === "optimized"} share={over ? res.total_ms.optimized / longest : null} />
+          {over && <p className="-mt-3 text-xs text-ink-3">The thin bars show the total time of each side on one scale.</p>}
         </div>
         {over && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="border-t px-4 py-4">
@@ -99,14 +100,15 @@ function Clock({ startedAt, value }: { startedAt: number | null; value: number |
   return <span className="tnum ml-auto font-mono text-sm">{v == null ? "0.00 s" : v < 1000 && startedAt == null ? ms(v) : `${(v / 1000).toFixed(2)} s`}</span>;
 }
 
-function Lane({ name, laps, of, color, running, won }: { name: string; laps: Lap[]; of: number; color: string; running: boolean; won: boolean }) {
-  const last = laps.at(-1), done = laps.length === of;
+function Lane({ name, laps, of, color, running, won, share }: { name: string; laps: Lap[]; of: number; color: string; running: boolean; won: boolean; share: number | null }) {
+  const last = laps.at(-1), count = last?.lap ?? 0, done = count === of;
   return (
-    <div role="group" aria-label={`${name}: ${laps.length} of ${of} laps`}>
-      <div className="mb-2 flex items-baseline justify-between gap-3"><p className="flex items-center gap-2 text-sm font-semibold">{name}{won && <Badge tone="good">Winner</Badge>}</p><p className="tnum font-mono text-xs text-ink-2">{last ? `${laps.length} of ${of}, last lap ${ms(last.ms)}${done ? `, finished at ${ms(last.at)}` : ""}` : `0 of ${of}`}</p></div>
+    <div role="group" aria-label={`${name}: ${count} of ${of} laps`}>
+      <div className="mb-2 flex items-baseline justify-between gap-3"><p className="flex items-center gap-2 text-sm font-semibold">{name}{won && <Badge tone="good">Winner</Badge>}</p><p className="tnum font-mono text-xs text-ink-2">{last ? `${count}${of ? ` of ${of}` : ""}, last lap ${ms(last.ms)}${done ? `, finished at ${ms(last.at)}` : ""}` : of ? `0 of ${of}` : "waiting"}</p></div>
       <div className="grid h-11 gap-0.5" style={{ gridTemplateColumns: `repeat(${of}, minmax(0, 1fr))` }}>
-        {Array.from({ length: of }, (_, i) => <div key={i} className="overflow-hidden rounded-sm bg-raised">{i < laps.length ? <motion.div className={cn("h-full", color)} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} style={{ originX: 0 }} transition={{ duration: 0.12 }} /> : i === laps.length && running ? <div className={cn("h-full animate-pulse opacity-25", color)} /> : null}</div>)}
+        {Array.from({ length: of }, (_, i) => <div key={i} className="overflow-hidden rounded-sm bg-raised">{i < count ? <motion.div className={cn("h-full", color)} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} style={{ originX: 0 }} transition={{ duration: 0.12 }} /> : i === count && running ? <div className={cn("h-full animate-pulse opacity-25", color)} /> : null}</div>)}
       </div>
+      {share != null && <div className="mt-1.5 h-1.5 rounded-full bg-raised"><div className={cn("h-full min-w-0.5 rounded-full", color)} style={{ width: `${share * 100}%` }} /></div>}
     </div>
   );
 }
