@@ -1,0 +1,61 @@
+[project]
+name = "querypilot"
+version = "1.0.0"
+description = "Autonomous PostgreSQL performance engineer: investigates, experiments, validates and recommends with evidence."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "psycopg[binary]>=3.2",
+  "psycopg-pool>=3.2",
+  "pgvector>=0.3.6",
+  "langgraph>=1.0",
+  "langgraph-checkpoint-postgres>=3.0",
+  "sqlglot>=30,<31",
+  "celery[redis]>=5.4",
+  "redis>=5.2",
+  "httpx>=0.28",
+  "structlog>=24.4",
+  "cryptography>=43",
+  "anthropic>=2.25.0",
+  "openai>=3.76.1",
+  "google-genai>=3.12.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "pytest-xdist>=3.6", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+querypilot = "querypilot.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["querypilot"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S608", "S603", "S607", "B008", "RUF001", "RUF002", "RUF003", "SIM108", "RUF012", "E501"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs PostgreSQL and Redis", "slow: end-to-end runs"]
