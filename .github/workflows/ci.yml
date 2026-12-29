@@ -74,15 +74,40 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose up --build --detach --wait --wait-timeout 300 api worker web
         env: { PQ_DATASET_SIZE: small }
-      - name: Optimize one query through the web server
-        run: |
-          id=$(curl -sf http://127.0.0.1:3000/api/investigations -H 'content-type: application/json' \
-            -d '{"connection_id":"demo","sql":"SELECT id, status FROM orders WHERE customer_id = 11"}' | jq -r .id)
-          for _ in $(seq 60); do
-            state=$(curl -sf "http://127.0.0.1:3000/api/investigations/$id" | jq -r '"\(.status) \(.speedup)"')
-            case "$state" in completed*) echo "$state"; exit 0 ;; failed*) break ;; esac
-            sleep 2
-          done
-          echo "$state"; docker compose logs worker; exit 1
+      - run: scripts/smoke.sh || { docker compose logs worker; exit 1; }
       - if: always()
         run: docker compose down --volumes
+
+  # The setup without Docker, as a user would run it.
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-24.04, macos-latest] }
+    steps:
+      - uses: actions/checkout@v4
+      - if: runner.os == 'Linux'
+        run: scripts/install-ubuntu.sh && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'macOS'
+        run: brew install uv node redis postgresql@17 pgvector && brew link --overwrite postgresql@17
+      - run: scripts/start.sh prepare
+      - name: Start, optimize one query, stop
+        run: |
+          scripts/start.sh & pid=$!
+          for _ in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:3000/api/health/ready && break; sleep 1; done
+          scripts/smoke.sh || { cat .local/app.log; exit 1; }
+          kill "$pid"; wait "$pid" || true
+          if curl -sf -o /dev/null http://127.0.0.1:3000; then echo "still running"; exit 1; fi
+      - run: du -sh .
+
+  codespaces:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: |
+            scripts/start.sh &
+            for _ in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:3000/api/health/ready && break; sleep 1; done
+            scripts/smoke.sh || { cat .local/app.log; exit 1; }

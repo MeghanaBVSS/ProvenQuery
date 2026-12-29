@@ -1,0 +1,11 @@
+{
+  "name": "ProvenQuery",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "hostRequirements": { "cpus": 2 },
+  "onCreateCommand": "scripts/install-ubuntu.sh && scripts/start.sh prepare",
+  "postAttachCommand": "scripts/start.sh",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "ProvenQuery", "onAutoForward": "openBrowser" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

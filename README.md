@@ -114,26 +114,37 @@ The workflow is a LangGraph state machine whose state is checkpointed in Postgre
 
 ## Run it
 
-You need Docker. The demo needs no API key.
+The demo needs no API key. Pick one of three ways, then follow the [five minute walkthrough](docs/DEMO.md).
+
+### In the browser, nothing to install
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/MeghanaBVSS/ProvenQuery)
+
+Choose **Create codespace** and wait for the setup to finish. The app opens in a new tab. If it does not, open the **Ports** tab and click the address next to port 3000. Stop the codespace at [github.com/codespaces](https://github.com/codespaces) when you are done, because running time counts against your free monthly quota.
+
+### On your machine without Docker
+
+About 500 MB for the project folder, plus PostgreSQL, Redis, Node.js and uv. Works on macOS and Ubuntu 24.04, also inside WSL on Windows.
 
 ```bash
 git clone https://github.com/MeghanaBVSS/ProvenQuery.git
 cd ProvenQuery
+
+scripts/install-ubuntu.sh                                  # Ubuntu or WSL
+brew install uv node redis postgresql@17 pgvector && brew link --overwrite postgresql@17   # macOS
+
+scripts/start.sh
+```
+
+Open http://localhost:3000. Ctrl-C stops everything, including its databases. It runs its own PostgreSQL clusters in `.local/` and leaves any existing one alone. This way uses the small dataset (20 MB). Set `PQ_DATASET_SIZE=medium` before the first start for the size used in the benchmark. To work on the code, use `scripts/dev.sh`, which reloads on changes.
+
+### With Docker
+
+```bash
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first start generates the demo shop (215 MB). Set `PQ_DATASET_SIZE=small` for a faster start. Then follow the [five minute walkthrough](docs/DEMO.md).
-
-<details>
-<summary><b>Without Docker</b></summary>
-
-Needs PostgreSQL 16 with pgvector, Redis, [uv](https://docs.astral.sh/uv/) and Node 22. The script creates its own clusters in `.local/` and leaves any existing PostgreSQL alone.
-
-```bash
-sudo apt install postgresql-16 postgresql-16-pgvector redis-server   # Ubuntu 24.04
-scripts/dev.sh
-```
-</details>
+Open http://localhost:3000. The first start generates the demo shop (215 MB). Set `PQ_DATASET_SIZE=small` for a faster start.
 
 ### Two modes
 

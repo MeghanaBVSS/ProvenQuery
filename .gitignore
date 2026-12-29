@@ -15,6 +15,7 @@ frontend/test-results/
 frontend/playwright-report/
 frontend/next-env.d.ts
 *.tsbuildinfo
+frontend/.npm-cache/
 *.dump
 *.log
 .DS_Store

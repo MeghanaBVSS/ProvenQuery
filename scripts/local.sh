@@ -3,14 +3,15 @@
 #   scripts/local.sh up | down | status | reset
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; D="${PQ_LOCAL_DIR:-$ROOT/.local}"
-PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin 2>/dev/null | sort -V | tail -1 || true)}"
+PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin /usr/local/opt/postgresql@*/bin 2>/dev/null | sort -V | tail -1 || true)}"
 MAIN_PORT="${PQ_MAIN_PORT:-5440}"; SBX_PORT="${PQ_SANDBOX_PORT:-5441}"; REDIS_PORT="${PQ_REDIS_PORT:-6390}"
+LOCALE=C; if locale -a 2>/dev/null | grep -qi "^C.utf-\?8$"; then LOCALE=C.UTF-8; fi
 as_pg() { if [ "$(id -u)" = 0 ]; then runuser -u postgres -- "$@"; else "$@"; fi; }
 mkdir -p "$D"; [ "$(id -u)" = 0 ] && chown postgres "$D"
 start() { # name port extra-conf init-script
   local dir="$D/$1"
   if [ ! -f "$dir/PG_VERSION" ]; then
-    as_pg "$PGBIN/initdb" -D "$dir" -U postgres --auth-local=trust --auth-host=scram-sha-256 -E UTF8 --locale=C.UTF-8 >/dev/null
+    as_pg "$PGBIN/initdb" -D "$dir" -U postgres --auth-local=trust --auth-host=scram-sha-256 -E UTF8 --locale="$LOCALE" >/dev/null
     if [ -n "$3" ]; then as_pg sh -c "cat '$3' >> '$dir/postgresql.conf'"; fi
     local fresh=1
   fi
