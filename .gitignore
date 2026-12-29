@@ -18,3 +18,4 @@ frontend/next-env.d.ts
 *.dump
 *.log
 .DS_Store
+.local-test/

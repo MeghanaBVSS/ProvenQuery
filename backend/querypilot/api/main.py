@@ -38,6 +38,8 @@ from querypilot.experiments import sandbox
 from querypilot.inspection.catalog import Catalog
 from querypilot.memory import store
 from querypilot.memory.embedding import embed
+from querypilot.sqlanalysis.text import render
+from querypilot.sqlanalysis.validator import validate_select
 from querypilot.tasks import app as tasks
 
 log = structlog.get_logger(__name__)
@@ -281,7 +283,7 @@ def get_investigation(iid: str) -> sc.InvestigationOut:
         items = [_candidate(c) for c in s.scalars(select(Candidate).where(Candidate.investigation_id == iid).order_by(Candidate.ordinal))]
     base = _summaries([inv])[0]
     out = sc.InvestigationOut.model_validate({**{k: getattr(inv, k) for k in ("config", "baseline", "plan", "findings", "recommendation", "usage", "decision_note", "decided_at")}, **base.model_dump()})
-    out.items = items
+    out.items, out.formatted_sql = items, render(validate_select(inv.sql))
     return out
 
 
@@ -438,7 +440,7 @@ def graveyard(rejection: str | None = None, q: str | None = None, limit: Annotat
         like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         stmt = stmt.where(or_(Candidate.title.ilike(like), Investigation.title.ilike(like), Candidate.strategy.ilike(like)))
     with session() as s:
-        return [sc.GraveOut(**_candidate(c).model_dump(), query_title=t, original_sql=o) for c, t, o in s.execute(stmt)]
+        return [sc.GraveOut(**_candidate(c).model_dump(), query_title=t, original_sql=render(validate_select(o))) for c, t, o in s.execute(stmt)]
 
 
 @app.get("/graveyard/stats", tags=["graveyard"])

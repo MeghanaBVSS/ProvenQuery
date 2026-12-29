@@ -158,6 +158,7 @@ class InvestigationOut(InvestigationSummary):
     usage: dict[str, Any] | None
     decision_note: str | None
     decided_at: datetime | None
+    formatted_sql: str = ""  # same layout as the candidates' SQL, so that a diff shows only real changes
     items: list[CandidateOut] = []
 
 

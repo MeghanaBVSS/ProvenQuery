@@ -2,7 +2,7 @@
 # Runs PostgreSQL (x2) and Redis natively, for machines without Docker.
 #   scripts/local.sh up | down | status | reset
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; D="$ROOT/.local"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; D="${QP_LOCAL_DIR:-$ROOT/.local}"
 PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin 2>/dev/null | sort -V | tail -1 || true)}"
 MAIN_PORT="${QP_MAIN_PORT:-5440}"; SBX_PORT="${QP_SANDBOX_PORT:-5441}"; REDIS_PORT="${QP_REDIS_PORT:-6390}"
 as_pg() { if [ "$(id -u)" = 0 ]; then runuser -u postgres -- "$@"; else "$@"; fi; }
