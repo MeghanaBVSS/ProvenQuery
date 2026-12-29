@@ -18,5 +18,5 @@ Good single queries to try:
 | Case-insensitive email lookup | Dropping `LOWER()` is fast and loses rows |
 | Customers not opted in, counting unknown as no | NULL handling separates the right rewrite from the wrong one |
 | Customers seen in two sources | `UNION ALL` returns duplicates |
-| Lookup that is already optimal | QueryPilot recommends no change |
+| Lookup that is already optimal | ProvenQuery recommends no change |
 | Orders renewed after one month | Month arithmetic is not reversible at month ends |

@@ -1,6 +1,6 @@
 # Database schema
 
-The metadata database is PostgreSQL 16 with pgvector. Migrations are in `backend/querypilot/db/migrations` and run with `querypilot migrate`.
+The metadata database is PostgreSQL 16 with pgvector. Migrations are in `backend/provenquery/db/migrations` and run with `provenquery migrate`.
 
 ```mermaid
 erDiagram
@@ -70,7 +70,7 @@ Evidence is stored as JSONB because it is written once, read as a whole and type
 
 ## Demo dataset
 
-`querypilot seed --size small|medium|large` builds nine shop tables with SQL and a fixed random seed. The same size always gives the same rows, which `querypilot fingerprint` and an integration test verify. It has skewed foreign keys, NULLs with meaning, duplicate-prone joins, correlated columns and no indexes beyond keys and a few obvious ones.
+`provenquery seed --size small|medium|large` builds nine shop tables with SQL and a fixed random seed. The same size always gives the same rows, which `provenquery fingerprint` and an integration test verify. It has skewed foreign keys, NULLs with meaning, duplicate-prone joins, correlated columns and no indexes beyond keys and a few obvious ones.
 
 | Size | Orders | Order items | Activity logs | Bytes |
 | --- | ---: | ---: | ---: | ---: |

@@ -1,6 +1,6 @@
 import pytest
 
-from querypilot.inspection.catalog import Catalog, Column, ForeignKey, Index, Table
+from provenquery.inspection.catalog import Catalog, Column, ForeignKey, Index, Table
 
 
 def table(name: str, rows: float, columns: dict[str, str], fks: dict[str, str] | None = None, unique: list[str] | None = None) -> Table:

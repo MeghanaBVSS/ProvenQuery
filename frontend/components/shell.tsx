@@ -41,8 +41,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-panel focus:px-3 focus:py-2">Skip to content</a>
       <nav aria-label="Main" className="flex w-14 shrink-0 flex-col border-r bg-panel lg:w-56">
-        <Link href="/" className="flex h-12 items-center gap-2.5 px-4" aria-label="QueryPilot, overview">
-          <Mark /><span className="hidden text-sm font-semibold lg:block">QueryPilot</span>
+        <Link href="/" className="flex h-12 items-center gap-2.5 px-4" aria-label="ProvenQuery, overview">
+          <Mark /><span className="hidden text-sm font-semibold lg:block">ProvenQuery</span>
         </Link>
         <button onClick={() => setOpen(true)} aria-label="Search and commands" className="mx-2 mb-2 flex h-8 items-center gap-2 rounded-md border px-2.5 text-xs text-ink-3 hover:bg-raised">
           <Search className="size-3.5 shrink-0" /><span className="hidden flex-1 text-left lg:block">Go to</span><kbd className="hidden font-sans lg:block">Ctrl K</kbd>

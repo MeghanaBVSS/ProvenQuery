@@ -2,7 +2,7 @@
 
 FastAPI serves interactive documentation at `http://localhost:8000/docs` and the schema at `/openapi.json`. The web app reaches the same routes under `/api`.
 
-If `QP_API_TOKEN` is set, every route except `/health/*` needs `Authorization: Bearer <token>`.
+If `PQ_API_TOKEN` is set, every route except `/health/*` needs `Authorization: Bearer <token>`.
 
 Errors always have this shape:
 

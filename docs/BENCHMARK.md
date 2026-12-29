@@ -1,4 +1,4 @@
-# QueryPilot benchmark report
+# ProvenQuery benchmark report
 
 Run `4b7bafd54a094dcf` on 2026-12-29, deterministic mode, status completed. Every number below was measured in this run.
 

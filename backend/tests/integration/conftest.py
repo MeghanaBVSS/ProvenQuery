@@ -10,13 +10,13 @@ from typing import Any
 
 import pytest
 
-from querypilot import services
-from querypilot.config import env
-from querypilot.db.models import Candidate, Investigation
-from querypilot.db.session import session
-from querypilot.domain.models import Budget, RunConfig, Thresholds
-from querypilot.experiments import sandbox
-from querypilot.inspection.catalog import Catalog
+from provenquery import services
+from provenquery.config import env
+from provenquery.db.models import Candidate, Investigation
+from provenquery.db.session import session
+from provenquery.domain.models import Budget, RunConfig, Thresholds
+from provenquery.experiments import sandbox
+from provenquery.inspection.catalog import Catalog
 
 QUICK = Budget(measure_seconds=1, min_runs=5, max_runs=11, warmup_runs=1)
 
@@ -29,7 +29,7 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 @pytest.fixture(autouse=True, scope="session")
 def _guard() -> None:
-    if os.environ.get("QP_ENVIRONMENT") != "test":
+    if os.environ.get("PQ_ENVIRONMENT") != "test":
         pytest.skip("run scripts/test.sh integration", allow_module_level=False)
 
 
@@ -59,7 +59,7 @@ def investigate() -> Callable[..., tuple[Investigation, list[Candidate]]]:
     """Run the whole workflow in this process."""
 
     def go(sql: str, limits: Thresholds | None = None, budget: Budget | None = None, **kw: Any) -> tuple[Investigation, list[Candidate]]:
-        from querypilot.agents import runner
+        from provenquery.agents import runner
 
         inv = services.create_investigation(services.DEMO_ID, sql, config=RunConfig(thresholds=limits or Thresholds(max_write_regression_pct=1000, max_storage_overhead_pct=1000), budget=budget or QUICK), **kw)
         runner.run(inv.id)
@@ -83,7 +83,7 @@ def wait_for(check: Callable[[], Any], timeout: float = 60, every: float = 0.1) 
 
 
 def start_worker() -> subprocess.Popen[bytes]:
-    return subprocess.Popen([sys.executable, "-c", "import sys; sys.argv=['querypilot','worker']; from querypilot.cli import main; main()"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return subprocess.Popen([sys.executable, "-c", "import sys; sys.argv=['provenquery','worker']; from provenquery.cli import main; main()"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 @pytest.fixture

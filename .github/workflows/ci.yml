@@ -21,9 +21,9 @@ jobs:
         with: { enable-cache: true, cache-dependency-glob: backend/uv.lock }
       - run: uv sync --frozen
         working-directory: backend
-      - run: uv run ruff check querypilot tests
+      - run: uv run ruff check provenquery tests
         working-directory: backend
-      - run: uv run mypy querypilot
+      - run: uv run mypy provenquery
         working-directory: backend
       - run: scripts/test.sh unit
 
@@ -65,7 +65,7 @@ jobs:
           name: ${{ matrix.suite }}-logs
           path: |
             frontend/test-results
-            /tmp/qp-e2e-*.log
+            /tmp/pq-e2e-*.log
           if-no-files-found: ignore
 
   compose:
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build --detach --wait --wait-timeout 300 api worker web
-        env: { QP_DATASET_SIZE: small }
+        env: { PQ_DATASET_SIZE: small }
       - name: Optimize one query through the web server
         run: |
           id=$(curl -sf http://127.0.0.1:3000/api/investigations -H 'content-type: application/json' \

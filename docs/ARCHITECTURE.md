@@ -23,14 +23,14 @@ flowchart LR
 | Part | Responsibility |
 | --- | --- |
 | `frontend/` | UI. The browser only talks to its own origin. The proxy adds the API token on the server side and streams events. |
-| `querypilot/api` | Validation, reads, and queueing. It never runs an experiment. |
-| `querypilot/tasks` | Celery jobs: investigation, race, workload, benchmark, snapshot. One at a time, because parallel experiments would disturb each other's timings. |
-| `querypilot/agents` | The LangGraph workflow. |
-| `querypilot/sqlanalysis` | AST validation, 18 rewrite rules, index analysis, proposal ranking. |
-| `querypilot/experiments` | Clones, paired measurement, write cost, workload impact, races. |
-| `querypilot/safety` | Result comparison, adversarial probes, and the accept or reject policy. |
-| `querypilot/memory` | Structural embeddings and recall through pgvector. |
-| `querypilot/llm` | Three providers behind one structured-output call. |
+| `provenquery/api` | Validation, reads, and queueing. It never runs an experiment. |
+| `provenquery/tasks` | Celery jobs: investigation, race, workload, benchmark, snapshot. One at a time, because parallel experiments would disturb each other's timings. |
+| `provenquery/agents` | The LangGraph workflow. |
+| `provenquery/sqlanalysis` | AST validation, 18 rewrite rules, index analysis, proposal ranking. |
+| `provenquery/experiments` | Clones, paired measurement, write cost, workload impact, races. |
+| `provenquery/safety` | Result comparison, adversarial probes, and the accept or reject policy. |
+| `provenquery/memory` | Structural embeddings and recall through pgvector. |
+| `provenquery/llm` | Three providers behind one structured-output call. |
 
 ## Agent workflow
 
@@ -60,7 +60,7 @@ Each node is a function from state to state. State is plain JSON and is checkpoi
 
 **Paired measurement.** Original and candidate alternate (A B B A), so drift in the host hits both. The whole bootstrap 95% interval of the median speedup has to be above the limit, because a median alone can get there by luck on a noisy host. A candidate also needs a Mann-Whitney p under 0.05 and a minimum saving in milliseconds, so 3 microseconds shaved off a primary key lookup are not a win. p95 is only reported from 20 runs upward.
 
-**Equivalence by counterexample.** Query equivalence is undecidable in general, so QueryPilot looks for a difference and says how hard it looked:
+**Equivalence by counterexample.** Query equivalence is undecidable in general, so ProvenQuery looks for a difference and says how hard it looked:
 
 1. Column names and types must match.
 2. Rows are compared as multisets with `EXCEPT ALL`, which keeps duplicates and NULLs. Ordered queries are also compared as sequences, with ties handled explicitly.
@@ -82,7 +82,7 @@ SQL parsing is the first line and is not trusted to be the last one.
 | --- | --- |
 | AST allowlist | Anything but one SELECT. DML in CTEs, `SELECT INTO`, locking clauses, system catalogs and functions outside the allowlist. DDL is limited to plain `CREATE INDEX` on known tables. |
 | Extended protocol | A second statement in the same string is refused by PostgreSQL itself. |
-| Source role | `qp_reader` has SELECT and nothing else, with a read-only default, timeouts and a connection limit. The source is only read by `pg_dump` and a connection check. |
+| Source role | `pq_reader` has SELECT and nothing else, with a read-only default, timeouts and a connection limit. The source is only read by `pg_dump` and a connection check. |
 | Sandbox role | Not a superuser. No file access, no `COPY PROGRAM`, no role changes. |
 | Sandbox server | Disposable data, memory, CPU, process and temp-file limits, and no route to the source or the internet in Docker Compose. |
 | Read-only sessions | Measured queries run in read-only sessions with a statement timeout. |
@@ -90,7 +90,7 @@ SQL parsing is the first line and is not trusted to be the last one.
 
 Prompt injection: everything from a database goes into the prompt as JSON inside a delimited block that the data cannot close. The stronger protection is that a model that is fooled can still only return proposals, and those go through every check above. A test scripts a hostile model that answers with `DROP TABLE`, `pg_read_file` and a wrong rewrite, and all of them are rejected. Numbers in a model-written summary must occur in the evidence, or the summary is discarded.
 
-Stored passwords and API keys are encrypted with a key from `QP_SECRET_KEY`, are never returned by the API and are never logged. In production the service refuses to start with the development key.
+Stored passwords and API keys are encrypted with a key from `PQ_SECRET_KEY`, are never returned by the API and are never logged. In production the service refuses to start with the development key.
 
 **There is no user management.** The API accepts one shared token. Put the web app behind an authenticating proxy before exposing it.
 

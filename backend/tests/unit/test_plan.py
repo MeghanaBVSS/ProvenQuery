@@ -1,6 +1,6 @@
 from typing import Any
 
-from querypilot.inspection.plan import analyse, parse_explain, walk
+from provenquery.inspection.plan import analyse, parse_explain, walk
 
 
 def node(kind: str, total: float, rows: float = 1, loops: float = 1, **kw: Any) -> dict[str, Any]:

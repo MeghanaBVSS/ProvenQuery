@@ -65,7 +65,7 @@ function SummaryView({ b }: { b: Benchmark }) {
         <Panel><PanelHead title="Why candidates were rejected" /><div className="p-3"><HBars color="var(--bad)" unit="candidates" rows={Object.entries(s.rejections).sort((a, c) => c[1] - a[1]).map(([key, value]) => ({ key, label: label(key), value }))} /></div></Panel>
         <Panel>
           <PanelHead title="Compared with a one-shot baseline" hint="first rule suggestion, applied without testing" />
-          <Table head={["", "QueryPilot", "One-shot"]} numeric={[1, 2]} rows={[
+          <Table head={["", "ProvenQuery", "One-shot"]} numeric={[1, 2]} rows={[
             ["Median speedup, all queries", speed(s.median_speedup_all), speed(s.naive.median_speedup_all)],
             ["Queries improved within the limits", s.improved, s.naive.outcomes.improved ?? 0],
             ["Changes returning wrong results", `${s.correctness_failures} caught`, `${s.naive.outcomes.incorrect ?? 0} suggested`],

@@ -13,7 +13,7 @@ import { Badge, Empty, Failure, Input, NumberField, Select, Skeleton, Tabs, Tabs
 import { api, post, type Budget, type Catalog, type Connection, type Finding, type Investigation, type Plan, type Sample, type SettingsOut, type Summary, type Thresholds } from "@/lib/api";
 import { ago, bytes, cn, int, label, ms } from "@/lib/utils";
 
-const DRAFT = "querypilot.draft";
+const DRAFT = "provenquery.draft";
 const START = "-- Paste a slow SELECT, or pick a sample on the left.\nSELECT id, status, total_amount, created_at\nFROM orders\nWHERE customer_id = 1234\nORDER BY created_at DESC;";
 
 export default function StudioPage() {

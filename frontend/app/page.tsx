@@ -21,7 +21,7 @@ export default function OverviewPage() {
       {q.isError && <Failure error={q.error} retry={() => q.refetch()} />}
       {q.isPending && <div className="flex flex-col gap-4"><Skeleton className="h-20" /><Skeleton className="h-72" /><Skeleton className="h-60" /></div>}
       {d && d.analyzed === 0 && (
-        <Panel><Empty title="No investigations yet" action={<Button variant="primary" asChild><Link href="/studio">Open Query Studio</Link></Button>}>Pick one of the slow sample queries or paste your own. QueryPilot measures it, tries fixes in a disposable copy of the database and keeps only what it can prove.</Empty></Panel>
+        <Panel><Empty title="No investigations yet" action={<Button variant="primary" asChild><Link href="/studio">Open Query Studio</Link></Button>}>Pick one of the slow sample queries or paste your own. ProvenQuery measures it, tries fixes in a disposable copy of the database and keeps only what it can prove.</Empty></Panel>
       )}
       {d && d.analyzed > 0 && (
         <div className="flex flex-col gap-4">

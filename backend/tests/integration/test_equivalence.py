@@ -4,9 +4,9 @@ from typing import Any
 
 import pytest
 
-from querypilot.inspection.catalog import Catalog
-from querypilot.safety.equivalence import compare
-from querypilot.safety.probes import Prober
+from provenquery.inspection.catalog import Catalog
+from provenquery.safety.equivalence import compare
+from provenquery.safety.probes import Prober
 
 
 @pytest.fixture

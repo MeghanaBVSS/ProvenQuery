@@ -1,16 +1,16 @@
-<h1 align="center">QueryPilot</h1>
+<h1 align="center">ProvenQuery</h1>
 
 <p align="center"><b>An autonomous database performance engineer that has to prove its advice.</b></p>
 
 <p align="center">
-<a href="https://github.com/MeghanaBVSS/QueryPilot/actions/workflows/ci.yml"><img src="https://github.com/MeghanaBVSS/QueryPilot/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/MeghanaBVSS/ProvenQuery/actions/workflows/ci.yml"><img src="https://github.com/MeghanaBVSS/ProvenQuery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12">
 <img src="https://img.shields.io/badge/next.js-typescript-black" alt="Next.js and TypeScript">
 <img src="https://img.shields.io/badge/postgresql-16-336791" alt="PostgreSQL 16">
 <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license">
 </p>
 
-Give QueryPilot a slow PostgreSQL query. It reads the plan, forms hypotheses, builds a private copy of the database for each idea, measures it, tries to prove it wrong, and recommends only what survives. Every rejected idea is kept with the evidence against it.
+Give ProvenQuery a slow PostgreSQL query. It reads the plan, forms hypotheses, builds a private copy of the database for each idea, measures it, tries to prove it wrong, and recommends only what survives. Every rejected idea is kept with the evidence against it.
 
 ![Results page of a finished investigation](docs/images/results.png)
 
@@ -18,7 +18,7 @@ Give QueryPilot a slow PostgreSQL query. It reads the plan, forms hypotheses, bu
 
 Measured on a 215 MB synthetic shop with 59 slow queries, several of them written to trick an optimizer. One run, deterministic mode, no query left out. The [full report](docs/BENCHMARK.md) has the environment, the method and every query.
 
-| | QueryPilot | One-shot advice, untested |
+| | ProvenQuery | One-shot advice, untested |
 | --- | ---: | ---: |
 | Queries improved within the limits | **53 of 59** | 37 of 59 |
 | Median speedup, all queries (no change counts as 1x) | **18.4x** | 4.6x |
@@ -29,9 +29,9 @@ Measured on a 215 MB synthetic shop with 59 slow queries, several of them writte
 
 Of 203 candidates, 121 passed. The audit stopped 20 that returned wrong rows and 11 that were too expensive for writes or storage.
 
-"One-shot advice" is a static advisor that takes the top rewrite rule and an index per filtered column, then is scored by the same audit. It is not a comparison with a commercial product. QueryPilot buys its extra speed with more index storage.
+"One-shot advice" is a static advisor that takes the top rewrite rule and an index per filtered column, then is scored by the same audit. It is not a comparison with a commercial product. ProvenQuery buys its extra speed with more index storage.
 
-The benchmark also tested QueryPilot. Two earlier full runs exposed verdicts that were too generous: an index that saved under a microsecond, and a rewrite that passed on timing noise. Both rules were tightened and the published run was made with the final code.
+The benchmark also tested ProvenQuery. Two earlier full runs exposed verdicts that were too generous: an index that saved under a microsecond, and a rewrite that passed on timing noise. Both rules were tightened and the published run was made with the final code.
 
 ### Case study: 760 ms to 2.7 ms
 
@@ -68,7 +68,7 @@ SELECT id, email, full_name FROM customers WHERE lower(email) = 'user1505@exampl
 | Compare `email` directly | 4.7x | **Rejected.** Same reason |
 | Index on `lower(email)` | 320x | **Rejected.** Correct, but inserts became 103% slower and the limit is 100% |
 
-QueryPilot recommended keeping the query. The last candidate is a business decision: anyone who can afford slower inserts can raise the limit and run it again. The one-shot advisor recommended the first one.
+ProvenQuery recommended keeping the query. The last candidate is a business decision: anyone who can afford slower inserts can raise the limit and run it again. The one-shot advisor recommended the first one.
 
 ## How it works
 
@@ -117,12 +117,12 @@ The workflow is a LangGraph state machine whose state is checkpointed in Postgre
 You need Docker. The demo needs no API key.
 
 ```bash
-git clone https://github.com/MeghanaBVSS/QueryPilot.git
-cd QueryPilot
+git clone https://github.com/MeghanaBVSS/ProvenQuery.git
+cd ProvenQuery
 docker compose up --build
 ```
 
-Open http://localhost:3000. The first start generates the demo shop (215 MB). Set `QP_DATASET_SIZE=small` for a faster start. Then follow the [five minute walkthrough](docs/DEMO.md).
+Open http://localhost:3000. The first start generates the demo shop (215 MB). Set `PQ_DATASET_SIZE=small` for a faster start. Then follow the [five minute walkthrough](docs/DEMO.md).
 
 <details>
 <summary><b>Without Docker</b></summary>
@@ -152,12 +152,12 @@ Every variable has a local default. See [.env.example](.env.example).
 
 | Variable | Purpose |
 | --- | --- |
-| `QP_SECRET_KEY` | Encrypts stored passwords and API keys. Required in production |
-| `QP_API_TOKEN` | Shared token between the web server and the API |
-| `QP_DATASET_SIZE` | `small`, `medium` or `large` |
-| `QP_WEB_PORT` | Port of the web app |
-| `QP_ANTHROPIC_API_KEY`, `QP_OPENAI_API_KEY`, `QP_GEMINI_API_KEY` | AI mode |
-| `POSTGRES_PASSWORD`, `QP_*_PASSWORD` | Database roles in Docker Compose |
+| `PQ_SECRET_KEY` | Encrypts stored passwords and API keys. Required in production |
+| `PQ_API_TOKEN` | Shared token between the web server and the API |
+| `PQ_DATASET_SIZE` | `small`, `medium` or `large` |
+| `PQ_WEB_PORT` | Port of the web app |
+| `PQ_ANTHROPIC_API_KEY`, `PQ_OPENAI_API_KEY`, `PQ_GEMINI_API_KEY` | AI mode |
+| `POSTGRES_PASSWORD`, `PQ_*_PASSWORD` | Database roles in Docker Compose |
 
 ## Security model
 
@@ -168,7 +168,7 @@ SQL parsing is the first line and is not trusted to be the last.
 - Only one SELECT and plain `CREATE INDEX` statements pass an AST allowlist, and the extended protocol refuses a second statement.
 - Queries run in read-only sessions with time, memory and temp-file limits.
 - Text from the database is passed to a model as delimited data. A model that is fooled can still only propose, and every proposal takes the same tests.
-- QueryPilot never applies a change to your database. It gives you the script and the rollback.
+- ProvenQuery never applies a change to your database. It gives you the script and the rollback.
 
 Details and failure handling are in [Architecture](docs/ARCHITECTURE.md#security-model).
 
@@ -180,7 +180,7 @@ scripts/test.sh integration   # real PostgreSQL: isolation, equivalence, workflo
 scripts/test.sh e2e           # Playwright: full journeys and WCAG A/AA checks
 ```
 
-There are 132 unit, 74 integration and 11 browser tests. [CI](.github/workflows/ci.yml) runs all of them and then optimizes a query through the Docker Compose stack.
+There are 132 unit, 75 integration and 11 browser tests. [CI](.github/workflows/ci.yml) runs all of them and then optimizes a query through the Docker Compose stack.
 
 ## Trade-offs
 

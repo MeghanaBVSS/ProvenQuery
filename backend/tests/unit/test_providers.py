@@ -8,10 +8,10 @@ from typing import Any
 
 import pytest
 
-from querypilot.errors import LLMError
-from querypilot.llm.prompts import Narrative
-from querypilot.llm.providers import PROVIDERS, Usage, cost_usd
-from querypilot.settings_store import LLMSettings
+from provenquery.errors import LLMError
+from provenquery.llm.prompts import Narrative
+from provenquery.llm.providers import PROVIDERS, Usage, cost_usd
+from provenquery.settings_store import LLMSettings
 
 
 class Stub:

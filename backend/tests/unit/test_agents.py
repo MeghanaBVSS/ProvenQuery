@@ -5,16 +5,16 @@ from typing import Any
 
 import pytest
 
-from querypilot.agents.graph import after_strategize, after_test, build
-from querypilot.agents.nodes import scripts
-from querypilot.db.models import Candidate
-from querypilot.domain.models import Finding, Proposal
-from querypilot.inspection.catalog import Catalog
-from querypilot.inspection.plan import parse_explain
-from querypilot.llm.prompts import data_block, grounded
-from querypilot.memory.embedding import embed
-from querypilot.memory.store import strategy_scores
-from querypilot.sqlanalysis.strategist import narrower, select
+from provenquery.agents.graph import after_strategize, after_test, build
+from provenquery.agents.nodes import scripts
+from provenquery.db.models import Candidate
+from provenquery.domain.models import Finding, Proposal
+from provenquery.inspection.catalog import Catalog
+from provenquery.inspection.plan import parse_explain
+from provenquery.llm.prompts import data_block, grounded
+from provenquery.memory.embedding import embed
+from provenquery.memory.store import strategy_scores
+from provenquery.sqlanalysis.strategist import narrower, select
 
 
 def state(**kw: Any) -> Any:

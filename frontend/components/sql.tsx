@@ -48,8 +48,8 @@ function theme(monaco: Monaco) {
   const rules = (accent: string, good: string, warn: string, muted: string) => [
     { token: "keyword", foreground: accent }, { token: "predefined", foreground: accent }, { token: "operator.sql", foreground: accent }, { token: "string", foreground: good }, { token: "string.sql", foreground: good }, { token: "predefined.sql", foreground: accent }, { token: "number", foreground: warn }, { token: "comment", foreground: muted },
   ];
-  monaco.editor.defineTheme("qp-dark", { base: "vs-dark", inherit: true, rules: rules("9180f8", "45c48f", "dca644", "868d99"), colors: { "editor.background": "#131417", "editorGutter.background": "#131417", "editor.lineHighlightBackground": "#1b1d21", "editorLineNumber.foreground": "#565c68", "diffEditor.insertedTextBackground": "#45c48f22", "diffEditor.removedTextBackground": "#ee6d6922" } });
-  monaco.editor.defineTheme("qp-light", { base: "vs", inherit: true, rules: rules("5a44d8", "0b7450", "8a5a00", "656b78"), colors: { "editor.background": "#ffffff", "editor.lineHighlightBackground": "#f6f6f7" } });
+  monaco.editor.defineTheme("pq-dark", { base: "vs-dark", inherit: true, rules: rules("9180f8", "45c48f", "dca644", "868d99"), colors: { "editor.background": "#131417", "editorGutter.background": "#131417", "editor.lineHighlightBackground": "#1b1d21", "editorLineNumber.foreground": "#565c68", "diffEditor.insertedTextBackground": "#45c48f22", "diffEditor.removedTextBackground": "#ee6d6922" } });
+  monaco.editor.defineTheme("pq-light", { base: "vs", inherit: true, rules: rules("5a44d8", "0b7450", "8a5a00", "656b78"), colors: { "editor.background": "#ffffff", "editor.lineHighlightBackground": "#f6f6f7" } });
 }
 
 const OPTIONS = { minimap: { enabled: false }, fontSize: 13, fontFamily: "var(--font-geist-mono), monospace", lineHeight: 20, scrollBeyondLastLine: false, automaticLayout: true, padding: { top: 10, bottom: 10 }, renderLineHighlight: "line", overviewRulerLanes: 0, tabSize: 2, fixedOverflowWidgets: true, wordWrap: "on" } as const;
@@ -60,7 +60,7 @@ export function SqlEditor({ value, onChange, onRun, height = "100%", tables }: {
   useEffect(() => { run.current = onRun; });
   const words = useRef(tables);
   return (
-    <Editor height={height} language="pgsql" theme={resolvedTheme === "light" ? "qp-light" : "qp-dark"} value={value} loading={<Skeleton className="h-full w-full" />}
+    <Editor height={height} language="pgsql" theme={resolvedTheme === "light" ? "pq-light" : "pq-dark"} value={value} loading={<Skeleton className="h-full w-full" />}
       beforeMount={theme} onChange={(v) => onChange(v ?? "")}
       options={{ ...OPTIONS, ariaLabel: "SQL editor" }}
       onMount={(editor, monaco) => {
@@ -91,7 +91,7 @@ export function SqlDiff({ before, after }: { before: string; after: string }) {
   const lines = Math.max(before.split("\n").length, after.split("\n").length);
   return (
     <div className="overflow-hidden rounded-md border">
-      <DiffEditor height={Math.min(520, lines * 20 + 28)} language="pgsql" keepCurrentOriginalModel keepCurrentModifiedModel onMount={(e) => { const m = e.getModel(); if (m) models.current = [m.original, m.modified]; }} original={before} modified={after} theme={resolvedTheme === "light" ? "qp-light" : "qp-dark"} beforeMount={theme}
+      <DiffEditor height={Math.min(520, lines * 20 + 28)} language="pgsql" keepCurrentOriginalModel keepCurrentModifiedModel onMount={(e) => { const m = e.getModel(); if (m) models.current = [m.original, m.modified]; }} original={before} modified={after} theme={resolvedTheme === "light" ? "pq-light" : "pq-dark"} beforeMount={theme}
         options={{ ...OPTIONS, readOnly: true, renderSideBySide: true, renderOverviewRuler: false, originalEditable: false, hideUnchangedRegions: { enabled: false } }} />
     </div>
   );

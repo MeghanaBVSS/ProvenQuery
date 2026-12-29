@@ -1,8 +1,8 @@
 import pytest
 
-from querypilot.errors import UnsafeSQL
-from querypilot.sqlanalysis.text import fingerprint, normalise, render
-from querypilot.sqlanalysis.validator import validate_ddl, validate_select
+from provenquery.errors import UnsafeSQL
+from provenquery.sqlanalysis.text import fingerprint, normalise, render
+from provenquery.sqlanalysis.validator import validate_ddl, validate_select
 
 
 @pytest.mark.parametrize("sql", [

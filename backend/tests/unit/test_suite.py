@@ -1,9 +1,9 @@
 import pytest
 
-from querypilot import security
-from querypilot.benchmark.queries import QUERIES
-from querypilot.config import Env, env
-from querypilot.sqlanalysis.validator import validate_select
+from provenquery import security
+from provenquery.benchmark.queries import QUERIES
+from provenquery.config import Env, env
+from provenquery.sqlanalysis.validator import validate_select
 
 
 def test_suite_is_large_varied_and_valid() -> None:
@@ -21,8 +21,8 @@ def test_secrets_are_encrypted_at_rest() -> None:
 
 
 def test_production_refuses_the_development_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("QP_ENVIRONMENT", "production")
-    monkeypatch.setenv("QP_SECRET_KEY", "dev-only-secret-change-me")
+    monkeypatch.setenv("PQ_ENVIRONMENT", "production")
+    monkeypatch.setenv("PQ_SECRET_KEY", "dev-only-secret-change-me")
     env.cache_clear()
     try:
         with pytest.raises(RuntimeError):

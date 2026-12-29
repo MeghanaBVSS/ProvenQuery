@@ -1,24 +1,24 @@
 # docker compose up --build    then open http://localhost:3000
 # The first start generates the demo dataset and takes about a minute after the build.
-name: querypilot
+name: provenquery
 
 x-backend: &backend
   build: ./backend
-  image: querypilot-backend
+  image: provenquery-backend
   restart: unless-stopped
   environment: &env
-    QP_APP_DSN: postgresql://qp_app:${QP_APP_PASSWORD:-qp_app_dev}@postgres:5432/querypilot
-    QP_SOURCE_DSN: postgresql://qp_reader:${QP_READER_PASSWORD:-qp_reader_dev}@postgres:5432/shop
-    QP_SOURCE_OWNER_DSN: postgresql://shop_owner:${QP_SHOP_OWNER_PASSWORD:-shop_owner_dev}@postgres:5432/shop
-    QP_SANDBOX_DSN: postgresql://qp_sandbox:${QP_SANDBOX_PASSWORD:-qp_sandbox_dev}@sandbox:5432/postgres
-    QP_REDIS_URL: redis://redis:6379/0
-    QP_SECRET_KEY: ${QP_SECRET_KEY:-dev-only-secret-change-me}
-    QP_API_TOKEN: ${QP_API_TOKEN:-}
-    QP_ENVIRONMENT: ${QP_ENVIRONMENT:-development}
-    QP_LOG_JSON: "true"
-    QP_ANTHROPIC_API_KEY: ${QP_ANTHROPIC_API_KEY:-}
-    QP_OPENAI_API_KEY: ${QP_OPENAI_API_KEY:-}
-    QP_GEMINI_API_KEY: ${QP_GEMINI_API_KEY:-}
+    PQ_APP_DSN: postgresql://pq_app:${PQ_APP_PASSWORD:-pq_app_dev}@postgres:5432/provenquery
+    PQ_SOURCE_DSN: postgresql://pq_reader:${PQ_READER_PASSWORD:-pq_reader_dev}@postgres:5432/shop
+    PQ_SOURCE_OWNER_DSN: postgresql://shop_owner:${PQ_SHOP_OWNER_PASSWORD:-shop_owner_dev}@postgres:5432/shop
+    PQ_SANDBOX_DSN: postgresql://pq_sandbox:${PQ_SANDBOX_PASSWORD:-pq_sandbox_dev}@sandbox:5432/postgres
+    PQ_REDIS_URL: redis://redis:6379/0
+    PQ_SECRET_KEY: ${PQ_SECRET_KEY:-dev-only-secret-change-me}
+    PQ_API_TOKEN: ${PQ_API_TOKEN:-}
+    PQ_ENVIRONMENT: ${PQ_ENVIRONMENT:-development}
+    PQ_LOG_JSON: "true"
+    PQ_ANTHROPIC_API_KEY: ${PQ_ANTHROPIC_API_KEY:-}
+    PQ_OPENAI_API_KEY: ${PQ_OPENAI_API_KEY:-}
+    PQ_GEMINI_API_KEY: ${PQ_GEMINI_API_KEY:-}
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]
@@ -29,9 +29,9 @@ services:
     image: pgvector/pgvector:0.8.1-pg16
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev}
-      QP_APP_PASSWORD: ${QP_APP_PASSWORD:-qp_app_dev}
-      QP_SHOP_OWNER_PASSWORD: ${QP_SHOP_OWNER_PASSWORD:-shop_owner_dev}
-      QP_READER_PASSWORD: ${QP_READER_PASSWORD:-qp_reader_dev}
+      PQ_APP_PASSWORD: ${PQ_APP_PASSWORD:-pq_app_dev}
+      PQ_SHOP_OWNER_PASSWORD: ${PQ_SHOP_OWNER_PASSWORD:-shop_owner_dev}
+      PQ_READER_PASSWORD: ${PQ_READER_PASSWORD:-pq_reader_dev}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init-main.sh:/docker-entrypoint-initdb.d/init.sh:ro
@@ -46,13 +46,13 @@ services:
   # here has no route to it, and its limits keep a runaway experiment from starving the host.
   sandbox:
     image: postgres:16
-    command: ["postgres", "-c", "config_file=/etc/querypilot/sandbox.conf", "-c", "data_directory=/var/lib/postgresql/data", "-c", "hba_file=/var/lib/postgresql/data/pg_hba.conf"]
+    command: ["postgres", "-c", "config_file=/etc/provenquery/sandbox.conf", "-c", "data_directory=/var/lib/postgresql/data", "-c", "hba_file=/var/lib/postgresql/data/pg_hba.conf"]
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev}
-      QP_SANDBOX_PASSWORD: ${QP_SANDBOX_PASSWORD:-qp_sandbox_dev}
+      PQ_SANDBOX_PASSWORD: ${PQ_SANDBOX_PASSWORD:-pq_sandbox_dev}
     volumes:
       - sandbox:/var/lib/postgresql/data
-      - ./infra/postgres/sandbox.conf:/etc/querypilot/sandbox.conf:ro
+      - ./infra/postgres/sandbox.conf:/etc/provenquery/sandbox.conf:ro
       - ./infra/postgres/init-sandbox.sh:/docker-entrypoint-initdb.d/init.sh:ro
     shm_size: 512m
     mem_limit: 3g
@@ -73,7 +73,7 @@ services:
   setup:
     <<: *backend
     restart: "no"
-    command: ["sh", "-c", "querypilot migrate && querypilot seed --if-empty --size ${QP_DATASET_SIZE:-medium}"]
+    command: ["sh", "-c", "provenquery migrate && provenquery seed --if-empty --size ${PQ_DATASET_SIZE:-medium}"]
     depends_on:
       postgres: { condition: service_healthy }
       sandbox: { condition: service_healthy }
@@ -82,7 +82,7 @@ services:
 
   api:
     <<: *backend
-    command: ["querypilot", "api", "--host", "0.0.0.0"]
+    command: ["provenquery", "api", "--host", "0.0.0.0"]
     depends_on:
       setup: { condition: service_completed_successfully }
     healthcheck:
@@ -94,7 +94,7 @@ services:
 
   worker:
     <<: *backend
-    command: ["querypilot", "worker"]
+    command: ["provenquery", "worker"]
     stop_grace_period: 20s
     depends_on:
       setup: { condition: service_completed_successfully }
@@ -102,12 +102,12 @@ services:
 
   web:
     build: ./frontend
-    image: querypilot-web
+    image: provenquery-web
     restart: unless-stopped
     environment:
-      QP_API_URL: http://api:8000
-      QP_API_TOKEN: ${QP_API_TOKEN:-}
-    ports: ["127.0.0.1:${QP_WEB_PORT:-3000}:3000"]
+      PQ_API_URL: http://api:8000
+      PQ_API_TOKEN: ${PQ_API_TOKEN:-}
+    ports: ["127.0.0.1:${PQ_WEB_PORT:-3000}:3000"]
     depends_on:
       api: { condition: service_healthy }
     read_only: true

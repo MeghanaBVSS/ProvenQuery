@@ -112,7 +112,7 @@ function CandidateView({ inv, c, isWinner }: { inv: Investigation; c: Candidate;
       </TabsContent>
       {isWinner && <TabsContent value="scripts" className="mt-4 grid gap-4 2xl:grid-cols-2">
         {[["Implementation", inv.recommendation?.implementation], ["Rollback", inv.recommendation?.rollback]].map(([t, s]) => <Panel key={t}><PanelHead title={t}>{s && <CopyButton text={s} label="Copy" />}</PanelHead><div className="p-3"><Sql code={s ?? ""} copy={false} /></div></Panel>)}
-        <p className="text-xs text-ink-3 2xl:col-span-2">QueryPilot never applies this to your database. Review it, then run it yourself.</p>
+        <p className="text-xs text-ink-3 2xl:col-span-2">ProvenQuery never applies this to your database. Review it, then run it yourself.</p>
       </TabsContent>}
     </Tabs>
   );

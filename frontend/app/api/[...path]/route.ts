@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 /** Same-origin proxy to the API. It keeps the API token on the server and streams responses, including SSE. */
 async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
-  const base = process.env.QP_API_URL ?? "http://127.0.0.1:8000";
+  const base = process.env.PQ_API_URL ?? "http://127.0.0.1:8000";
   // The browser sends Sec-Fetch-Site by itself, so this stops other sites from driving a local instance.
   const site = req.headers.get("sec-fetch-site");
   if (req.method !== "GET" && site && site !== "same-origin" && site !== "none") {
@@ -16,7 +16,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
     const v = req.headers.get(h);
     if (v) headers.set(h, v);
   }
-  if (process.env.QP_API_TOKEN) headers.set("authorization", `Bearer ${process.env.QP_API_TOKEN}`);
+  if (process.env.PQ_API_TOKEN) headers.set("authorization", `Bearer ${process.env.PQ_API_TOKEN}`);
   try {
     const res = await fetch(`${base}/${path.map(encodeURIComponent).join("/")}${req.nextUrl.search}`, {
       method: req.method, headers, body: req.method === "GET" || req.method === "DELETE" ? undefined : await req.text(), signal: req.signal, cache: "no-store",
@@ -28,7 +28,7 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ path: string[] }
     }
     return new Response(res.status === 204 ? null : res.body, { status: res.status, headers: out });
   } catch {
-    return Response.json({ error: { code: "api_unreachable", message: "The QueryPilot API is not running", detail: {} } }, { status: 502 });
+    return Response.json({ error: { code: "api_unreachable", message: "The ProvenQuery API is not running", detail: {} } }, { status: 502 });
   }
 }
 

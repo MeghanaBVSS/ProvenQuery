@@ -2,11 +2,11 @@
 
 import pytest
 
-from querypilot.benchmark.queries import QUERIES
-from querypilot.inspection.catalog import Catalog
-from querypilot.sqlanalysis.indexes import suggest
-from querypilot.sqlanalysis.rewrites import Rewrite, propose
-from querypilot.sqlanalysis.validator import validate_ddl, validate_select
+from provenquery.benchmark.queries import QUERIES
+from provenquery.inspection.catalog import Catalog
+from provenquery.sqlanalysis.indexes import suggest
+from provenquery.sqlanalysis.rewrites import Rewrite, propose
+from provenquery.sqlanalysis.validator import validate_ddl, validate_select
 
 
 def run(sql: str, catalog: Catalog) -> dict[str, Rewrite]:

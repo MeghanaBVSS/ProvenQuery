@@ -8,15 +8,15 @@ from typing import Any
 
 import pytest
 
-from querypilot import services, settings_store
-from querypilot.benchmark.queries import QUERIES
-from querypilot.db.models import Event, Memory
-from querypilot.db.session import session
-from querypilot.domain.models import Mode, Thresholds
-from querypilot.errors import LLMError
-from querypilot.experiments import sandbox
-from querypilot.llm import providers
-from querypilot.llm.prompts import LLMProposals, Narrative
+from provenquery import services, settings_store
+from provenquery.benchmark.queries import QUERIES
+from provenquery.db.models import Event, Memory
+from provenquery.db.session import session
+from provenquery.domain.models import Mode, Thresholds
+from provenquery.errors import LLMError
+from provenquery.experiments import sandbox
+from provenquery.llm import providers
+from provenquery.llm.prompts import LLMProposals, Narrative
 
 SQL = {q.key: q.sql for q in QUERIES}
 
@@ -147,7 +147,7 @@ def test_model_output_has_no_authority(investigate: Callable[..., Any], ai: Any,
 
 
 def test_good_model_proposal_wins_on_evidence(investigate: Callable[..., Any], ai: Any) -> None:
-    ai(Scripted([proposal("index", ddl=["CREATE INDEX qp_ai_a ON orders (customer_id)"])]))
+    ai(Scripted([proposal("index", ddl=["CREATE INDEX pq_ai_a ON orders (customer_id)"])]))
     inv, cands = investigate("SELECT id, status FROM orders WHERE customer_id = 7", mode=Mode.ai)
     mine = next(c for c in cands if c.origin == "llm")
     assert mine.status == "accepted" and mine.measurement["speedup"] > 1.15
@@ -169,9 +169,9 @@ def test_provider_outage_falls_back_to_rules(investigate: Callable[..., Any], ai
 
 
 def test_benchmark_counts_every_query() -> None:
-    from querypilot.benchmark import report, runner
-    from querypilot.db.models import BenchmarkRun
-    from querypilot.domain.models import Budget
+    from provenquery.benchmark import report, runner
+    from provenquery.db.models import BenchmarkRun
+    from provenquery.domain.models import Budget
 
     keys = ["orders-by-customer", "primary-key-lookup", "opt-in-default"]
     with session() as s:

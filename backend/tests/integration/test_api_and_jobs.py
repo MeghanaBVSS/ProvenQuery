@@ -6,15 +6,16 @@ import signal
 import subprocess
 import threading
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 
-from querypilot import settings_store
-from querypilot.api.main import app
-from querypilot.config import env
-from querypilot.experiments import sandbox
+from provenquery import settings_store
+from provenquery.api.main import app
+from provenquery.config import env
+from provenquery.experiments import sandbox
 
 from .conftest import start_worker, wait_for
 
@@ -75,6 +76,13 @@ def test_keys_are_write_only(api: TestClient) -> None:
     assert r.status_code == 200 and "super-secret" not in r.text and r.json()["keys"]["openai"]
     assert settings_store.get_key("openai") == "sk-super-secret-value"
     assert api.delete("/settings/llm-key/openai").json()["keys"]["openai"] is None
+
+
+def test_first_previews_at_the_same_moment_share_one_clone(api: TestClient) -> None:
+    sandbox.cleanup("scratch_demo")
+    with ThreadPoolExecutor(4) as pool:
+        codes = list(pool.map(lambda i: (api.post("/analyze", json=QUERY) if i % 2 else api.get("/connections/demo/schema")).status_code, range(4)))
+    assert codes == [200] * 4
 
 
 def test_preview_and_schema(api: TestClient) -> None:

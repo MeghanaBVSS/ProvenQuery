@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from querypilot.agents.nodes import score
-from querypilot.domain.models import (
+from provenquery.agents.nodes import score
+from provenquery.domain.models import (
     CandidateKind,
     Equivalence,
     Measurement,
@@ -17,8 +17,8 @@ from querypilot.domain.models import (
     WriteImpact,
     WriteOp,
 )
-from querypilot.experiments import stats
-from querypilot.safety.policy import decide
+from provenquery.experiments import stats
+from provenquery.safety.policy import decide
 
 LIMITS = Thresholds()
 

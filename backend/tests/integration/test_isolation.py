@@ -7,11 +7,11 @@ from typing import Any
 import psycopg
 import pytest
 
-from querypilot import services
-from querypilot.benchmark import dataset
-from querypilot.config import env
-from querypilot.errors import ExperimentTimeout
-from querypilot.experiments import measure, sandbox
+from provenquery import services
+from provenquery.benchmark import dataset
+from provenquery.config import env
+from provenquery.errors import ExperimentTimeout
+from provenquery.experiments import measure, sandbox
 
 
 @pytest.mark.parametrize("stmt", ["CREATE TABLE x (a int)", "DELETE FROM orders", "UPDATE orders SET status = 'x'", "DROP TABLE orders", "CREATE INDEX x ON orders (status)", "TRUNCATE orders"])
@@ -24,10 +24,10 @@ def test_source_role_cannot_write_even_when_it_turns_read_only_off(stmt: str) ->
 
 def test_source_role_cannot_reach_the_metadata_database() -> None:
     with pytest.raises(psycopg.OperationalError):
-        psycopg.connect(env().source_dsn.replace("/shop", "/querypilot"))
+        psycopg.connect(env().source_dsn.replace("/shop", "/provenquery"))
 
 
-@pytest.mark.parametrize("stmt", ["CREATE ROLE evil SUPERUSER", "COPY (SELECT 1) TO PROGRAM 'id'", "COPY (SELECT 1) TO '/tmp/qp-escape'", "SELECT pg_read_file('/etc/passwd')", "ALTER SYSTEM SET fsync = on"])
+@pytest.mark.parametrize("stmt", ["CREATE ROLE evil SUPERUSER", "COPY (SELECT 1) TO PROGRAM 'id'", "COPY (SELECT 1) TO '/tmp/pq-escape'", "SELECT pg_read_file('/etc/passwd')", "ALTER SYSTEM SET fsync = on"])
 def test_sandbox_role_has_no_server_privileges(clone: Any, stmt: str) -> None:
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         clone.execute(stmt)
@@ -94,12 +94,12 @@ def test_dataset_is_reproducible() -> None:
 
 
 def test_connection_check_reports_what_the_role_can_do() -> None:
-    from querypilot.db.models import Connection
+    from provenquery.db.models import Connection
 
     info = services.check_source(services.get_connection(services.DEMO_ID))
     assert info["tables"] == 9 and not info["warnings"]
     owner = Connection(name="o", host="127.0.0.1", port=int(env().source_dsn.split(":")[-1].split("/")[0]), dbname="shop", username="shop_owner", sslmode="prefer", is_demo=False)
-    from querypilot import security
+    from provenquery import security
 
     owner.password_enc = security.encrypt("shop_owner_dev")
     assert "can modify" in services.check_source(owner)["warnings"][0]

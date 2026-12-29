@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 
-export const metadata: Metadata = { title: { default: "QueryPilot", template: "%s | QueryPilot" }, description: "PostgreSQL optimization backed by measured evidence" };
+export const metadata: Metadata = { title: { default: "ProvenQuery", template: "%s | ProvenQuery" }, description: "PostgreSQL optimization backed by measured evidence" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

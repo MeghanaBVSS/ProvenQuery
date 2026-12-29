@@ -8,14 +8,14 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PYTHON=/usr/bin/python3
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
-COPY querypilot ./querypilot
+COPY provenquery ./provenquery
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM base
-RUN useradd --uid 10001 --no-create-home querypilot
+RUN useradd --uid 10001 --no-create-home provenquery
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 HOME=/tmp
-USER querypilot
+USER provenquery
 WORKDIR /tmp
 EXPOSE 8000
-CMD ["querypilot", "api", "--host", "0.0.0.0"]
+CMD ["provenquery", "api", "--host", "0.0.0.0"]
