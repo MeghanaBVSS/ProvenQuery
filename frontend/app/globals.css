@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Graphite surfaces and one violet accent. Emerald, amber and red are reserved for verdicts. */
+:root {
+  --bg: #f6f6f7;
+  --panel: #ffffff;
+  --raised: #f0f0f2;
+  --line: #e1e2e6;
+  --line-strong: #c9cbd2;
+  --ink: #17181c;
+  --ink-2: #4f5460;
+  --ink-3: #656b78;
+  --accent: #5a44d8;
+  --accent-soft: #ece9fd;
+  --accent-ink: #ffffff;
+  --good: #0b7450;
+  --good-soft: #e0f4ec;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d9;
+  --bad: #bb2f2c;
+  --bad-soft: #fce8e7;
+  --series-before: #747b89;
+  --series-after: #5a44d8;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0c0d0f;
+  --panel: #131417;
+  --raised: #1b1d21;
+  --line: #25282d;
+  --line-strong: #393d45;
+  --ink: #eceef1;
+  --ink-2: #aab0bb;
+  --ink-3: #868d99;
+  --accent: #9180f8;
+  --accent-soft: #231f3d;
+  --accent-ink: #0f0b26;
+  --good: #45c48f;
+  --good-soft: #12291f;
+  --warn: #dca644;
+  --warn-soft: #2c2313;
+  --bad: #ee6d69;
+  --bad-soft: #331b1b;
+  --series-before: #7d8595;
+  --series-after: #9180f8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-before: var(--series-before);
+  --color-after: var(--series-after);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  body { background: var(--bg); color: var(--ink); font-size: 13px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  button, [role="button"], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+@utility tnum { font-variant-numeric: tabular-nums; }
+.sql-k { color: var(--accent); }
+.sql-s { color: var(--good); }
+.sql-n { color: var(--warn); }
+.sql-c { color: var(--ink-3); font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
