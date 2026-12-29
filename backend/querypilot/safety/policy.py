@@ -55,10 +55,11 @@ def decide(kind: CandidateKind, limits: Thresholds, equivalence: Equivalence | N
     else:
         m = measurement
         slower = m.ci_high < 1
-        ok = m.speedup >= limits.min_speedup and m.ci_low > 1 and m.p_value < ALPHA
+        # The whole interval has to clear the limit. A median alone can clear it by luck when the host is noisy.
+        ok = m.speedup >= limits.min_speedup and m.ci_low > 1 and m.ci_low >= limits.min_speedup and m.p_value < ALPHA
         reason = f"Slower than the original: {m.speedup:.2f}x (95% CI {m.ci_low:.2f} to {m.ci_high:.2f})" if slower else \
-            f"No sufficient improvement: {m.speedup:.2f}x (95% CI {m.ci_low:.2f} to {m.ci_high:.2f}), {limits.min_speedup}x required"  # fmt: skip
-        check("latency", ok, f"{m.speedup:.2f}x, CI {m.ci_low:.2f}-{m.ci_high:.2f}, p={m.p_value:.4f}", f">= {limits.min_speedup}x, CI > 1, p < {ALPHA}",
+            f"No sufficient improvement: {m.speedup:.2f}x (95% CI {m.ci_low:.2f} to {m.ci_high:.2f}), at least {limits.min_speedup}x required for the whole interval"  # fmt: skip
+        check("latency", ok, f"{m.speedup:.2f}x, CI {m.ci_low:.2f}-{m.ci_high:.2f}, p={m.p_value:.4f}", f"whole CI >= {limits.min_speedup}x, p < {ALPHA}",
               Rejection.slower if slower else Rejection.no_improvement, reason)  # fmt: skip
         saved = m.baseline.median_ms - m.candidate.median_ms
         check("time_saved", saved >= limits.min_saving_ms, f"{saved:.3f} ms per run", f">= {limits.min_saving_ms} ms", Rejection.no_improvement,

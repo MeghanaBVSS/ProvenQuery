@@ -65,6 +65,7 @@ def test_accepts_only_with_complete_evidence() -> None:
     ("rewrite", Equivalence(verdict="different", method="multiset", missing_rows=1, reason="1 row missing"), timing(500), None, None, Rejection.incorrect_results),
     ("rewrite", Equivalence(verdict="unverifiable", method="static", reason="random()"), timing(500), None, None, Rejection.unverifiable),
     ("index", same(), timing(1.1), writes(0), STORED, Rejection.no_improvement),
+    ("index", same(), timing(1.26, low=1.05, high=1.29, p=0.009), writes(0), STORED, Rejection.no_improvement),
     ("index", same(), timing(3, low=0.8, high=9, p=0.4), writes(0), STORED, Rejection.no_improvement),
     ("index", same(), timing(0.5), writes(0), STORED, Rejection.slower),
     ("index", same(), timing(900), writes(100.1), STORED, Rejection.write_regression),

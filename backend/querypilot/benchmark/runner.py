@@ -100,7 +100,9 @@ def run(run_id: str) -> None:
                 done = s.get_one(Investigation, inv.id)
                 win = s.get(Candidate, (done.recommendation or {}).get("winner_id") or "")
                 s.add(BenchmarkResult(run_id=run_id, query_key=q.key, title=q.title, category=q.category, trap=q.trap, investigation_id=inv.id,
-                                      outcome="failed" if outcome != "completed" else "improved" if win else "unchanged", baseline_ms=(done.baseline or {}).get("median_ms"),
+                                      outcome="failed" if outcome != "completed" else "improved" if win else "unchanged",
+                                      # The paired baseline of the winner, so that baseline, optimized and speedup come from the same runs.
+                                      baseline_ms=((win.measurement or {}).get("baseline") if win else done.baseline or {}).get("median_ms"),  # type: ignore[union-attr]
                                       optimized_ms=(win.measurement or {})["candidate"]["median_ms"] if win else None, speedup=win.speedup if win else None, strategy=win.strategy if win else None,
                                       naive=advice, seconds=round(time.perf_counter() - started, 1)))  # fmt: skip
                 row = s.get_one(BenchmarkRun, run_id)
