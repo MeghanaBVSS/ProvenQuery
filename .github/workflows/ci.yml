@@ -81,6 +81,7 @@ jobs:
   # The setup without Docker, as a user would run it.
   native:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix: { os: [ubuntu-24.04, macos-latest] }
@@ -102,12 +103,15 @@ jobs:
 
   codespaces:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: devcontainers/ci@v0.3
-        with:
-          push: never
-          runCmd: |
-            scripts/start.sh &
+      # The attach command keeps running until Ctrl-C, so it is started by hand here.
+      - run: npx -y @devcontainers/cli up --workspace-folder . --skip-post-attach
+      - run: |
+          npx -y @devcontainers/cli exec --workspace-folder . bash -c '
+            scripts/start.sh > /tmp/start.log 2>&1 & pid=$!
             for _ in $(seq 90); do curl -sf -o /dev/null http://127.0.0.1:3000/api/health/ready && break; sleep 1; done
-            scripts/smoke.sh || { cat .local/app.log; exit 1; }
+            scripts/smoke.sh; code=$?
+            [ $code = 0 ] || cat /tmp/start.log .local/app.log
+            kill $pid; wait $pid; exit $code'
