@@ -3,7 +3,7 @@
 <p align="center"><b>An autonomous database performance engineer that has to prove its advice.</b></p>
 
 <p align="center">
-<a href="https://github.com/MeghanaBVSS/ProvenQuery/actions/workflows/ci.yml"><img src="https://github.com/MeghanaBVSS/ProvenQuery/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="../../actions/workflows/ci.yml"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <img src="https://img.shields.io/badge/python-3.12-3776ab" alt="Python 3.12">
 <img src="https://img.shields.io/badge/next.js-typescript-black" alt="Next.js and TypeScript">
 <img src="https://img.shields.io/badge/postgresql-16-336791" alt="PostgreSQL 16">
