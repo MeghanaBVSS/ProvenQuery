@@ -53,7 +53,7 @@ Errors always have this shape:
 id=$(curl -s localhost:8000/investigations -H 'content-type: application/json' -d '{
   "connection_id": "demo",
   "sql": "SELECT id, status FROM orders WHERE customer_id = 4211",
-  "thresholds": { "min_speedup": 1.5, "max_write_regression_pct": 100, "max_storage_overhead_pct": 60, "max_storage_mb": 1024 }
+  "thresholds": { "min_speedup": 1.5, "min_saving_ms": 0.1, "max_write_regression_pct": 100, "max_storage_overhead_pct": 60, "max_storage_mb": 1024 }
 }' | jq -r .id)
 
 curl -N localhost:8000/streams/$id/live

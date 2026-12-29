@@ -188,3 +188,9 @@ def test_benchmark_counts_every_query() -> None:
     text = report.markdown(run.id)
     assert all(next(q.title for q in QUERIES if q.key == k) in text for k in keys)
     json.dumps(m)
+
+
+def test_an_optimal_query_gets_no_recommendation(investigate: Callable[..., Any]) -> None:
+    inv, cands = investigate(SQL["primary-key-lookup"])
+    assert inv.status == "completed" and inv.recommendation["winner_id"] is None
+    assert all(c.status == "rejected" for c in cands)

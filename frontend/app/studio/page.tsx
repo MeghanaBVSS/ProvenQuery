@@ -93,6 +93,7 @@ function Studio({ initial, parent, samples, settings, connections }: { initial: 
           <p className="mb-3 text-xs text-ink-3">A candidate that misses any of these is rejected, whatever its speed.</p>
           <div className="flex flex-col gap-3">
             <NumberField label="Minimum speedup" unit="x" min={1.01} max={100} step={0.05} value={thresholds.min_speedup} onChange={(v) => setThresholds({ ...thresholds, min_speedup: v })} />
+            <NumberField label="Minimum time saved" unit="ms" min={0} max={100000} step={0.05} value={thresholds.min_saving_ms} onChange={(v) => setThresholds({ ...thresholds, min_saving_ms: v })} />
             <NumberField label="Maximum write slowdown" unit="%" min={0} max={1000} value={thresholds.max_write_regression_pct} onChange={(v) => setThresholds({ ...thresholds, max_write_regression_pct: v })} />
             <NumberField label="Maximum index size" unit="% of table" min={0} max={1000} value={thresholds.max_storage_overhead_pct} onChange={(v) => setThresholds({ ...thresholds, max_storage_overhead_pct: v })} />
           </div>

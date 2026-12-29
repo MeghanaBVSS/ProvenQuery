@@ -99,11 +99,12 @@ function Form({ data }: { data: SettingsOut }) {
       <h2 className="border-y px-4 py-2.5 font-semibold">Default limits and effort</h2>
       <div className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <NumberField label="Minimum speedup" unit="x" min={1.01} max={100} step={0.05} value={t.min_speedup} onChange={(v) => setS({ ...s, thresholds: { ...t, min_speedup: v } })} />
+        <NumberField label="Minimum time saved" unit="ms" min={0} max={100000} step={0.05} value={t.min_saving_ms} onChange={(v) => setS({ ...s, thresholds: { ...t, min_saving_ms: v } })} />
         <NumberField label="Maximum write slowdown" unit="%" min={0} max={1000} value={t.max_write_regression_pct} onChange={(v) => setS({ ...s, thresholds: { ...t, max_write_regression_pct: v } })} />
         <NumberField label="Maximum index size" unit="% of table" min={0} max={1000} value={t.max_storage_overhead_pct} onChange={(v) => setS({ ...s, thresholds: { ...t, max_storage_overhead_pct: v } })} />
         <NumberField label="Maximum index size" unit="MB" min={1} max={100000} value={t.max_storage_mb} onChange={(v) => setS({ ...s, thresholds: { ...t, max_storage_mb: v } })} />
         <NumberField label="Candidates per round" min={1} max={12} value={b.max_candidates} onChange={(v) => setS({ ...s, budget: { ...b, max_candidates: v } })} />
-        <NumberField label="Rounds" min={1} max={4} value={b.max_rounds} onChange={(v) => setS({ ...s, budget: { ...b, max_rounds: v } })} />
+        <NumberField label="Rounds" min={1} max={3} value={b.max_rounds} onChange={(v) => setS({ ...s, budget: { ...b, max_rounds: v } })} />
         <NumberField label="Measuring time per candidate" unit="s" min={1} max={60} value={b.measure_seconds} onChange={(v) => setS({ ...s, budget: { ...b, measure_seconds: v } })} />
         <NumberField label="Statement timeout" unit="s" min={1} max={120} value={b.statement_timeout_s} onChange={(v) => setS({ ...s, budget: { ...b, statement_timeout_s: v } })} />
       </div>

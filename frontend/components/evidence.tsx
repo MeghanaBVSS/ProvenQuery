@@ -59,7 +59,7 @@ export function Table({ head, rows, numeric = [] }: { head: React.ReactNode[]; r
   );
 }
 
-const CHECKS: Record<string, string> = { result_equivalence: "Same results", adversarial_probes: "Adversarial probes", latency: "Faster", write_regression: "Write cost", storage: "Storage", sql_safety: "SQL safety", execution: "Runs" };
+const CHECKS: Record<string, string> = { result_equivalence: "Same results", adversarial_probes: "Adversarial probes", latency: "Faster", time_saved: "Time saved", write_regression: "Write cost", storage: "Storage", sql_safety: "SQL safety", execution: "Runs" };
 export function Checks({ checks }: { checks: CheckRow[] }) {
   return (
     <ul className="divide-y">

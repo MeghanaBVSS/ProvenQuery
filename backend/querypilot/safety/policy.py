@@ -60,6 +60,9 @@ def decide(kind: CandidateKind, limits: Thresholds, equivalence: Equivalence | N
             f"No sufficient improvement: {m.speedup:.2f}x (95% CI {m.ci_low:.2f} to {m.ci_high:.2f}), {limits.min_speedup}x required"  # fmt: skip
         check("latency", ok, f"{m.speedup:.2f}x, CI {m.ci_low:.2f}-{m.ci_high:.2f}, p={m.p_value:.4f}", f">= {limits.min_speedup}x, CI > 1, p < {ALPHA}",
               Rejection.slower if slower else Rejection.no_improvement, reason)  # fmt: skip
+        saved = m.baseline.median_ms - m.candidate.median_ms
+        check("time_saved", saved >= limits.min_saving_ms, f"{saved:.3f} ms per run", f">= {limits.min_saving_ms} ms", Rejection.no_improvement,
+              f"Saves only {saved:.3f} ms per run ({m.speedup:.2f}x of {m.baseline.median_ms:.3f} ms), {limits.min_saving_ms} ms required")  # fmt: skip
 
     if kind != CandidateKind.rewrite:
         if writes is None or not writes.ops:

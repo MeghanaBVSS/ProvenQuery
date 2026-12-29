@@ -58,7 +58,7 @@ Each node is a function from state to state. State is plain JSON and is checkpoi
 
 **File-level clones.** `CREATE DATABASE ... TEMPLATE ... STRATEGY FILE_COPY` copies a 215 MB database in about 100 ms, keeps the physical layout and statistics identical, and makes cleanup a single `DROP DATABASE`.
 
-**Paired measurement.** Original and candidate alternate (A B B A), so drift in the host hits both. A candidate needs a median above the limit, a bootstrap interval that excludes 1x and a Mann-Whitney p under 0.05. p95 is only reported from 20 runs upward.
+**Paired measurement.** Original and candidate alternate (A B B A), so drift in the host hits both. A candidate needs a median above the limit, a bootstrap interval that excludes 1x, a Mann-Whitney p under 0.05 and a minimum saving in milliseconds, so 3 microseconds shaved off a primary key lookup are not a win. p95 is only reported from 20 runs upward.
 
 **Equivalence by counterexample.** Query equivalence is undecidable in general, so QueryPilot looks for a difference and says how hard it looked:
 

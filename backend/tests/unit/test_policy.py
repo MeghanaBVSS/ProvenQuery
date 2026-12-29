@@ -43,6 +43,12 @@ PASSED = ProbeResult(name="null_injection", description="", passed=True)
 STORED = Storage(index_bytes=1 << 20, table_bytes=1 << 24, overhead_pct=6)
 
 
+def test_a_large_ratio_of_almost_nothing_is_no_improvement() -> None:
+    tiny = timing(2).model_copy(update={"baseline": series(0.004), "candidate": series(0.002)})
+    out = decide(CandidateKind.index, LIMITS, same(), tiny, writes(0), STORED)
+    assert out.rejection == Rejection.no_improvement and "0.002 ms" in (out.reason or "")
+
+
 def test_accepts_only_with_complete_evidence() -> None:
     assert decide(CandidateKind.index, LIMITS, same(), timing(), writes(10), STORED).accepted
     assert decide(CandidateKind.rewrite, LIMITS, same(probes=[PASSED]), timing(), None, None).accepted

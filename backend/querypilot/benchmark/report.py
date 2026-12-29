@@ -48,7 +48,7 @@ def markdown(run_id: str) -> str:
         *[f"| {k} | {v} |" for k, v in pg.items() if k != "server_version"],
         f"| Dataset | {_mb(e['dataset_bytes'])}, seed {e['seed']}, {', '.join(f'{k} {v:,}' for k, v in e['rows'].items())} |", f"| Cache | {e['cache']} |",
         f"| Runs per side | {b['min_runs']} to {b['max_runs']}, target {b['measure_seconds']} s per candidate, {b['warmup_runs']} warm-ups |",
-        f"| Limits | speedup >= {t['min_speedup']}x, write regression <= {t['max_write_regression_pct']}%, index <= {t['max_storage_overhead_pct']}% of its table |", "",
+        f"| Limits | speedup >= {t['min_speedup']}x, saving >= {t.get('min_saving_ms', 0)} ms, write regression <= {t['max_write_regression_pct']}%, index <= {t['max_storage_overhead_pct']}% of its table |", "",
         "## Every query", "", "| Query | Category | Baseline ms | Optimized ms | Speedup | Winning strategy | Non-agent advice |", "| --- | --- | ---: | ---: | ---: | --- | --- |",
     ]  # fmt: skip
     for r in rows:
@@ -60,7 +60,7 @@ def markdown(run_id: str) -> str:
               "1. The dataset is generated from a fixed seed, copied once into a template database, vacuumed, frozen and analyzed.",
               "2. Each candidate gets its own file-level clone of the template on a separate PostgreSQL server that runs one experiment at a time.",
               "3. After warm-up, original and candidate alternate (A B B A). Durations are the server's Execution Time with per-node timing off, so they exclude planning, transfer and client time.",
-              "4. A candidate passes only with a median speedup above the limit, a bootstrap 95% interval above 1x and a Mann-Whitney p below 0.05.",
+              "4. A candidate passes only with a median speedup above the limit, a bootstrap 95% interval above 1x, a Mann-Whitney p below 0.05 and a minimum saving in milliseconds.",
               "5. Results are compared as multisets with EXCEPT ALL and as sequences when the query is ordered. Rewrites are compared again after NULL, duplicate, boundary and empty-table mutations.",
               "6. Write cost is the median of nine rolled-back INSERT, UPDATE and DELETE batches, with and without the new indexes.",
               "7. No query is excluded. Queries without an accepted candidate stay in the median as 1x.", ""]  # fmt: skip

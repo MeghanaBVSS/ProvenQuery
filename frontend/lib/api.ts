@@ -21,7 +21,7 @@ export interface Candidate {
   plan: Plan | null; measurement: Measurement | null; equivalence: Equivalence | null; writes: WriteImpact | null; storage: Storage | null; checks: Check[] | null; workload: Workload | null; created_at: string;
 }
 export interface Grave extends Candidate { query_title: string; original_sql: string }
-export interface Thresholds { min_speedup: number; max_write_regression_pct: number; max_storage_overhead_pct: number; max_storage_mb: number }
+export interface Thresholds { min_speedup: number; min_saving_ms: number; max_write_regression_pct: number; max_storage_overhead_pct: number; max_storage_mb: number }
 export interface Budget { max_candidates: number; max_rounds: number; warmup_runs: number; min_runs: number; max_runs: number; measure_seconds: number; statement_timeout_s: number }
 export type RunStatus = "queued" | "running" | "completed" | "failed" | "cancelling" | "cancelled";
 export interface Summary {
