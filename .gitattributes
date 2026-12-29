@@ -1,0 +1,3 @@
+# The containers run these scripts, so Windows checkouts must keep Unix line endings.
+* text=auto eol=lf
+*.png binary
