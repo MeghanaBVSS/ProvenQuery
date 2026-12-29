@@ -17,6 +17,10 @@ async function quick(page: Page) {
 }
 
 test("from a slow query to a validated, recorded result", async ({ page }) => {
+  await page.addInitScript(() => {
+    const look = () => { if (/run \d+ of up to \d+/.test(document.body?.textContent ?? "")) (window as unknown as { sawLiveRun?: boolean }).sawLiveRun = true; };
+    new MutationObserver(look).observe(document, { subtree: true, childList: true, characterData: true });
+  });
   await quick(page);
   await page.goto("/");
   await expect(page.getByText("No investigations yet")).toBeVisible();
@@ -30,7 +34,8 @@ test("from a slow query to a validated, recorded result", async ({ page }) => {
   await page.getByRole("button", { name: "Optimize" }).click();
   await page.waitForURL(/investigations\/\w+$/);
   await expect(page.getByRole("region", { name: "Decision trace" }).getByText("Validated the statement")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Plan and experiments" }).getByText(/run \d+ of up to \d+/)).toBeVisible({ timeout: 60_000 }); // live measurements
+  // A fast machine shows each live counter only for a moment, so an observer in the page records it instead of polling.
+  await page.waitForFunction(() => (window as unknown as { sawLiveRun?: boolean }).sawLiveRun, undefined, { timeout: 60_000 });
   await page.getByRole("link", { name: "View results" }).click({ timeout: 80_000 });
 
   await expect(page.getByText("Identical")).toBeVisible();
