@@ -20,3 +20,4 @@ frontend/.npm-cache/
 *.log
 .DS_Store
 .local-test/
+.node/

@@ -5,7 +5,7 @@
 # Build-only packages are deleted after the build. Use scripts/dev.sh to work on the code.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PATH="$HOME/.local/bin:$PATH" OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
+export PATH="$PWD/.node/bin:$HOME/.local/bin:$PATH" OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES
 WEB_PORT="${PQ_WEB_PORT:-3000}"; SITE=frontend/.next/standalone
 running() { curl -sf -o /dev/null "http://127.0.0.1:$1"; }
 
