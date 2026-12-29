@@ -91,7 +91,7 @@ def _timed(conn: Conn, setup: list[str], stmt: str, drop: list[str]) -> tuple[fl
     return d["Execution Time"], int(d["Plan"].get("WAL Bytes", 0))
 
 
-def impact(conn: Conn, catalog: Catalog, new_indexes: dict[str, list[tuple[str, list[str]]]], check: Callable[[], None], rows: int = 1000, runs: int = 7) -> WriteImpact:
+def impact(conn: Conn, catalog: Catalog, new_indexes: dict[str, list[tuple[str, list[str]]]], check: Callable[[], None], rows: int = 1000, runs: int = 9) -> WriteImpact:
     """new_indexes maps a table to the (name, columns) of the indexes the candidate added."""
     ops: list[WriteOp] = []
     for table, indexes in new_indexes.items():

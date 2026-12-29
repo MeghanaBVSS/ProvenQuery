@@ -62,7 +62,7 @@ def markdown(run_id: str) -> str:
               "3. After warm-up, original and candidate alternate (A B B A). Durations are the server's Execution Time with per-node timing off, so they exclude planning, transfer and client time.",
               "4. A candidate passes only with a median speedup above the limit, a bootstrap 95% interval above 1x and a Mann-Whitney p below 0.05.",
               "5. Results are compared as multisets with EXCEPT ALL and as sequences when the query is ordered. Rewrites are compared again after NULL, duplicate, boundary and empty-table mutations.",
-              "6. Write cost is the median of seven rolled-back INSERT, UPDATE and DELETE batches, with and without the new indexes.",
+              "6. Write cost is the median of nine rolled-back INSERT, UPDATE and DELETE batches, with and without the new indexes.",
               "7. No query is excluded. Queries without an accepted candidate stay in the median as 1x.", ""]  # fmt: skip
     return "\n".join(lines)
 

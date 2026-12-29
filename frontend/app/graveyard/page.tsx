@@ -54,7 +54,7 @@ function Graveyard() {
           <section><h3 className="mb-1 font-semibold">Why it seemed right</h3><p className="text-ink-2">{open.hypothesis}</p></section>
           <section><h3 className="mb-1 font-semibold">Attempted change</h3>{open.ddl.length > 0 && <Sql code={open.ddl.join(";\n")} className="mb-2" />}{open.kind !== "index" && <SqlDiff before={open.original_sql} after={open.sql} />}</section>
           {open.checks && open.checks.length > 0 && <section><h3 className="mb-1 font-semibold">Audit</h3><Checks checks={open.checks} /></section>}
-          {open.equivalence && open.equivalence.verdict !== "equivalent" && <section><h3 className="mb-2 font-semibold">Result comparison</h3><EquivalenceView e={open.equivalence} sameSql={open.kind === "index"} /></section>}
+          {open.equivalence && (open.equivalence.verdict !== "equivalent" || open.equivalence.probes.some((p) => !p.passed)) && <section><h3 className="mb-2 font-semibold">Result comparison</h3><EquivalenceView e={open.equivalence} sameSql={open.kind === "index"} /></section>}
           {open.writes && <section><h3 className="mb-1 font-semibold">Write cost</h3><WritesTable w={open.writes} /></section>}
           {open.measurement && <section><h3 className="mb-1 font-semibold">Timings</h3><MeasurementTable m={open.measurement} /></section>}
           <Link href={`/investigations/${open.investigation_id}/results`} className="text-accent hover:underline">Open the investigation</Link>

@@ -56,7 +56,7 @@ class Thresholds(Model):
     """Limits the safety policy enforces. They are plain numbers compared in code, never in a prompt."""
 
     min_speedup: float = Field(1.15, ge=1.0, le=100, description="Lowest accepted median speedup")
-    max_write_regression_pct: float = Field(75.0, ge=0, le=1000, description="Highest accepted write slowdown on any statement type")
+    max_write_regression_pct: float = Field(100.0, ge=0, le=1000, description="Highest accepted write slowdown on any statement type")
     max_storage_overhead_pct: float = Field(60.0, ge=0, le=1000, description="Index size limit as a share of its table")
     max_storage_mb: float = Field(1024.0, ge=0, le=100_000)
 

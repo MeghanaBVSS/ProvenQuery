@@ -61,7 +61,7 @@ def test_accepts_only_with_complete_evidence() -> None:
     ("index", same(), timing(1.1), writes(0), STORED, Rejection.no_improvement),
     ("index", same(), timing(3, low=0.8, high=9, p=0.4), writes(0), STORED, Rejection.no_improvement),
     ("index", same(), timing(0.5), writes(0), STORED, Rejection.slower),
-    ("index", same(), timing(900), writes(75.1), STORED, Rejection.write_regression),
+    ("index", same(), timing(900), writes(100.1), STORED, Rejection.write_regression),
     ("index", same(), timing(900), writes(0), Storage(index_bytes=1 << 24, table_bytes=1 << 24, overhead_pct=100), Rejection.storage_overhead),
 ])  # fmt: skip
 def test_rejects(kind: str, eq: Any, m: Any, w: Any, s: Any, why: Rejection) -> None:

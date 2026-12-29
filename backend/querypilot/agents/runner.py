@@ -58,15 +58,20 @@ def _run(iid: str) -> str:
             graph.invoke(None if resuming else initial, cfg)
         events.emit(iid, "system", "status", "Investigation completed", f"{time.perf_counter() - started:.1f} s")
         return _finish(iid, Status.completed)
-    except Cancelled as e:
-        events.clear_cancel(iid)
-        events.emit(iid, "system", "status", "Investigation cancelled", e.message)
-        return _finish(iid, Status.cancelled)
-    except QueryPilotError as e:
+    except Exception as e:
+        # A cancelled statement can surface as any database error, so the request itself decides what this was.
+        if isinstance(e, Cancelled) or events.cancel_requested(iid):
+            events.clear_cancel(iid)
+            events.emit(iid, "system", "status", "Investigation cancelled")
+            return _finish(iid, Status.cancelled)
+        return _failed(iid, e)
+
+
+def _failed(iid: str, e: Exception) -> str:
+    if isinstance(e, QueryPilotError):
         events.emit(iid, "system", "error", "Investigation failed", e.message)
         return _finish(iid, Status.failed, {"code": e.code, "message": e.message})
-    except Exception as e:
-        log.exception("investigation_crashed")
-        message = str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
-        events.emit(iid, "system", "error", "Investigation failed", message)
-        return _finish(iid, Status.failed, {"code": "internal_error", "message": message})
+    log.exception("investigation_crashed")
+    message = str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
+    events.emit(iid, "system", "error", "Investigation failed", message)
+    return _finish(iid, Status.failed, {"code": "internal_error", "message": message})

@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: uv run ruff check querypilot tests
+        working-directory: backend
+      - run: uv run mypy querypilot
+        working-directory: backend
+      - run: scripts/test.sh unit
+
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  # Real PostgreSQL clusters, Redis and a Celery worker, prepared by the same script developers use.
+  integration:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix: { suite: [integration, e2e] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-16-pgvector redis-server
+      - run: uv sync --frozen
+        working-directory: backend
+      - if: matrix.suite == 'e2e'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - if: matrix.suite == 'e2e'
+        run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: scripts/test.sh ${{ matrix.suite }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.suite }}-logs
+          path: |
+            frontend/test-results
+            /tmp/qp-e2e-*.log
+          if-no-files-found: ignore
+
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 300 api worker web
+        env: { QP_DATASET_SIZE: small }
+      - name: Optimize one query through the web server
+        run: |
+          id=$(curl -sf http://127.0.0.1:3000/api/investigations -H 'content-type: application/json' \
+            -d '{"connection_id":"demo","sql":"SELECT id, status FROM orders WHERE customer_id = 11"}' | jq -r .id)
+          for _ in $(seq 60); do
+            state=$(curl -sf "http://127.0.0.1:3000/api/investigations/$id" | jq -r '"\(.status) \(.speedup)"')
+            case "$state" in completed*) echo "$state"; exit 0 ;; failed*) break ;; esac
+            sleep 2
+          done
+          echo "$state"; docker compose logs worker; exit 1
+      - if: always()
+        run: docker compose down --volumes

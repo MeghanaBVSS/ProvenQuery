@@ -95,7 +95,7 @@ export default function Workspace() {
           </div>
           <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
             {inv.items.map((c) => <Experiment key={c.id} c={c} live={live[c.id]} testing={current === c.id} winner={inv.recommendation?.winner_id === c.id} picked={picked === c.id} onPick={() => setPicked(picked === c.id ? null : c.id)} baseline={inv.baseline?.median_ms ?? null} />)}
-            {!inv.items.length && <li><Empty title={active ? "Waiting for hypotheses" : "Nothing to test"}>{active ? "Candidates appear here once the baseline is measured." : "No rule or model proposal applied to this query."}</Empty></li>}
+            {!inv.items.length && <li><Empty title={active ? "Waiting for hypotheses" : "Nothing to test"}>{active ? "Candidates appear here once the baseline is measured." : inv.status === "completed" ? "No rule or model proposal applied to this query." : "The run ended before any candidate was tested."}</Empty></li>}
           </ul>
         </section>
         <Trace events={events} active={active} onCandidate={setPicked} />
@@ -117,7 +117,7 @@ function Pipeline({ inv, events }: { inv: Investigation; events: TraceEvent[] })
   const at = inv.stage === "done" ? STAGES.length : STAGES.indexOf(inv.stage);
   const tested = inv.items.filter((c) => c.status !== "proposed").length;
   const notes: Record<string, string> = {
-    investigation: inv.findings ? `${inv.findings.length} findings` : "", hypotheses: inv.items.length ? `${inv.items.length} candidates` : "", experiments: inv.items.length ? `${tested} of ${inv.items.length} tested` : "",
+    investigation: inv.findings ? `${inv.findings.length} finding${inv.findings.length === 1 ? "" : "s"}` : "", hypotheses: inv.items.length ? `${inv.items.length} candidates` : "", experiments: inv.items.length ? `${tested} of ${inv.items.length} tested` : "",
     validation: events.some((e) => e.kind === "check") ? `${events.filter((e) => e.kind === "check").length} checks` : "", recommendation: inv.recommendation ? (inv.recommendation.winner_id ? speed(inv.recommendation.speedup) : "No change") : "",
   };
   return (

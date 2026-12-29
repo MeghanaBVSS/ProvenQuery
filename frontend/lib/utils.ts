@@ -38,7 +38,7 @@ export function ago(iso: string): string {
 const NAMES: Record<string, string> = {
   btree_index: "B-tree index", or_to_union_all: "OR to UNION ALL", or_to_union: "OR to UNION", union_to_union_all: "UNION to UNION ALL", not_in_to_not_exists: "NOT IN to NOT EXISTS",
   count_to_exists: "COUNT to EXISTS", having_to_where: "HAVING to WHERE", inline_cte: "Inline CTE", bitmap_or_indexes: "Bitmap OR indexes", timeout: "Timed out", llm: "AI",
-  probe_counterexample: "Probe counterexample", sql_safety: "SQL safety",
+  probe_counterexample: "Probe counterexample", sql_safety: "SQL safety", top_n: "Top N", non_sargable: "Non-sargable",
 };
 export function label(code: string | null | undefined): string {
   if (!code) return "–";

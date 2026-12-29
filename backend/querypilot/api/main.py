@@ -249,7 +249,7 @@ def analyze(body: sc.QueryIn) -> sc.PreviewOut:
 def start(body: sc.InvestigationIn) -> sc.InvestigationSummary:
     prefs = settings_store.load()
     cfg = RunConfig(thresholds=body.thresholds or prefs.thresholds, budget=body.budget or prefs.budget)
-    inv = services.create_investigation(body.connection_id, body.sql, mode=body.mode, config=cfg, parent_id=body.parent_id, title=body.title)
+    inv = services.create_investigation(body.connection_id, body.sql, mode=body.mode, config=cfg, parent_id=body.parent_id, title=body.title or next((q.title for q in QUERIES if q.sql == body.sql.strip()), None))
     task = tasks.investigate.delay(inv.id)
     with session() as s:
         s.get_one(Investigation, inv.id).task_id = task.id

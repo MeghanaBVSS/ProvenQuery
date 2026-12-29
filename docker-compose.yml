@@ -1,0 +1,127 @@
+# docker compose up --build    then open http://localhost:3000
+# The first start generates the demo dataset and takes about a minute after the build.
+name: querypilot
+
+x-backend: &backend
+  build: ./backend
+  image: querypilot-backend
+  restart: unless-stopped
+  environment: &env
+    QP_APP_DSN: postgresql://qp_app:${QP_APP_PASSWORD:-qp_app_dev}@postgres:5432/querypilot
+    QP_SOURCE_DSN: postgresql://qp_reader:${QP_READER_PASSWORD:-qp_reader_dev}@postgres:5432/shop
+    QP_SOURCE_OWNER_DSN: postgresql://shop_owner:${QP_SHOP_OWNER_PASSWORD:-shop_owner_dev}@postgres:5432/shop
+    QP_SANDBOX_DSN: postgresql://qp_sandbox:${QP_SANDBOX_PASSWORD:-qp_sandbox_dev}@sandbox:5432/postgres
+    QP_REDIS_URL: redis://redis:6379/0
+    QP_SECRET_KEY: ${QP_SECRET_KEY:-dev-only-secret-change-me}
+    QP_API_TOKEN: ${QP_API_TOKEN:-}
+    QP_ENVIRONMENT: ${QP_ENVIRONMENT:-development}
+    QP_LOG_JSON: "true"
+    QP_ANTHROPIC_API_KEY: ${QP_ANTHROPIC_API_KEY:-}
+    QP_OPENAI_API_KEY: ${QP_OPENAI_API_KEY:-}
+    QP_GEMINI_API_KEY: ${QP_GEMINI_API_KEY:-}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev}
+      QP_APP_PASSWORD: ${QP_APP_PASSWORD:-qp_app_dev}
+      QP_SHOP_OWNER_PASSWORD: ${QP_SHOP_OWNER_PASSWORD:-shop_owner_dev}
+      QP_READER_PASSWORD: ${QP_READER_PASSWORD:-qp_reader_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init-main.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck: &pg_health
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [data]
+
+  # Holds nothing but disposable copies. It shares no network with the source database, so SQL that runs
+  # here has no route to it, and its limits keep a runaway experiment from starving the host.
+  sandbox:
+    image: postgres:16
+    command: ["postgres", "-c", "config_file=/etc/querypilot/sandbox.conf", "-c", "data_directory=/var/lib/postgresql/data", "-c", "hba_file=/var/lib/postgresql/data/pg_hba.conf"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev}
+      QP_SANDBOX_PASSWORD: ${QP_SANDBOX_PASSWORD:-qp_sandbox_dev}
+    volumes:
+      - sandbox:/var/lib/postgresql/data
+      - ./infra/postgres/sandbox.conf:/etc/querypilot/sandbox.conf:ro
+      - ./infra/postgres/init-sandbox.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    shm_size: 512m
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 200
+    healthcheck: *pg_health
+    networks: [sandbox]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+    networks: [data]
+
+  setup:
+    <<: *backend
+    restart: "no"
+    command: ["sh", "-c", "querypilot migrate && querypilot seed --if-empty --size ${QP_DATASET_SIZE:-medium}"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      sandbox: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [data, sandbox]
+
+  api:
+    <<: *backend
+    command: ["querypilot", "api", "--host", "0.0.0.0"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [data, sandbox, egress, front]
+
+  worker:
+    <<: *backend
+    command: ["querypilot", "worker"]
+    stop_grace_period: 20s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    networks: [data, sandbox, egress]
+
+  web:
+    build: ./frontend
+    image: querypilot-web
+    restart: unless-stopped
+    environment:
+      QP_API_URL: http://api:8000
+      QP_API_TOKEN: ${QP_API_TOKEN:-}
+    ports: ["127.0.0.1:${QP_WEB_PORT:-3000}:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [front]
+
+networks:
+  data: { internal: true }
+  sandbox: { internal: true }
+  egress: {}   # model providers and external source databases
+  front: {}
+
+volumes:
+  pgdata:
+  sandbox:

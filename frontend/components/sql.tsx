@@ -85,10 +85,13 @@ export function SqlEditor({ value, onChange, onRun, height = "100%", tables }: {
 
 export function SqlDiff({ before, after }: { before: string; after: string }) {
   const { resolvedTheme } = useTheme();
+  // The wrapper disposes the models before the widget lets go of them, which Monaco reports as an error.
+  const models = useRef<MonacoEditor.ITextModel[]>([]);
+  useEffect(() => () => { const old = models.current; setTimeout(() => old.forEach((m) => m.dispose())); }, []);
   const lines = Math.max(before.split("\n").length, after.split("\n").length);
   return (
     <div className="overflow-hidden rounded-md border">
-      <DiffEditor height={Math.min(520, lines * 20 + 28)} language="pgsql" original={before} modified={after} theme={resolvedTheme === "light" ? "qp-light" : "qp-dark"} beforeMount={theme}
+      <DiffEditor height={Math.min(520, lines * 20 + 28)} language="pgsql" keepCurrentOriginalModel keepCurrentModifiedModel onMount={(e) => { const m = e.getModel(); if (m) models.current = [m.original, m.modified]; }} original={before} modified={after} theme={resolvedTheme === "light" ? "qp-light" : "qp-dark"} beforeMount={theme}
         options={{ ...OPTIONS, readOnly: true, renderSideBySide: true, renderOverviewRuler: false, originalEditable: false, hideUnchangedRegions: { enabled: false } }} />
     </div>
   );
