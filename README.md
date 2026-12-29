@@ -124,7 +124,7 @@ Choose **Create codespace** and wait for the setup to finish. The app opens in a
 
 ### On your machine without Docker
 
-About 500 MB for the project folder, plus PostgreSQL, Redis, Node.js and uv. Works on macOS and Ubuntu 24.04, also inside WSL on Windows.
+About 500 MB for the project folder, plus PostgreSQL, Redis and uv, and 200 MB for Node.js if yours is older than version 22. Works on macOS and Ubuntu 24.04, also inside WSL on Windows.
 
 ```bash
 git clone https://github.com/MeghanaBVSS/ProvenQuery.git
