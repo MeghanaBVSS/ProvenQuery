@@ -11,13 +11,15 @@ running() { curl -sf -o /dev/null "http://127.0.0.1:$1"; }
 
 if running "$WEB_PORT/api/health/live"; then echo "ProvenQuery is already running on http://localhost:$WEB_PORT"; exit 0; fi
 missing=()
-for tool in uv node npm redis-server psql curl git; do command -v "$tool" >/dev/null || missing+=("$tool"); done
+for tool in uv node npm redis-server curl git; do command -v "$tool" >/dev/null || missing+=("$tool"); done
+scripts/local.sh bin >/dev/null 2>&1 || missing+=("postgresql with pgvector")
 if [ "${#missing[@]}" -gt 0 ]; then
   echo "Missing: ${missing[*]}" >&2
-  if [ "$(uname)" = Darwin ]; then echo "Install with: brew install uv node redis postgresql@17 pgvector && brew link postgresql@17" >&2
+  if [ "$(uname)" = Darwin ]; then echo "Install with: brew install uv node redis postgresql@18 pgvector" >&2
   else echo "Install with: scripts/install-ubuntu.sh (Ubuntu 24.04, also inside WSL)" >&2; fi
   exit 1
 fi
+PGBIN="$(scripts/local.sh bin)"; export PGBIN PATH="$PGBIN:$PATH"
 
 (cd backend && uv sync -q --frozen --no-dev)
 version="$(git rev-parse HEAD:frontend)"

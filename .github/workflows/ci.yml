@@ -89,7 +89,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: scripts/install-ubuntu.sh && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - if: runner.os == 'macOS'
-        run: brew install uv node redis postgresql@17 pgvector && brew link --overwrite postgresql@17
+        run: brew install uv node redis postgresql@18 pgvector
       - run: scripts/start.sh prepare
       - name: Start, optimize one query, stop
         run: |

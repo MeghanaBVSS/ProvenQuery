@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 # Runs PostgreSQL (x2) and Redis natively, for machines without Docker.
-#   scripts/local.sh up | down | status | reset
+#   scripts/local.sh up | down | status | reset | bin
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; D="${PQ_LOCAL_DIR:-$ROOT/.local}"
-PGBIN="${PGBIN:-$(ls -d /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin /usr/local/opt/postgresql@*/bin 2>/dev/null | sort -V | tail -1 || true)}"
+if [ -z "${PGBIN:-}" ]; then # the newest server that has pgvector
+  for b in $(ls -d /usr/lib/postgresql/*/bin /opt/homebrew/opt/postgresql@*/bin /usr/local/opt/postgresql@*/bin 2>/dev/null | sort -V); do
+    if [ -f "$("$b/pg_config" --sharedir 2>/dev/null)/extension/vector.control" ] || [ -f "/usr/share/postgresql/$(basename "$(dirname "$b")")/extension/vector.control" ]; then PGBIN="$b"; fi
+  done
+fi
+[ -n "${PGBIN:-}" ] || { echo "No PostgreSQL with pgvector found" >&2; exit 1; }
+export PATH="$PGBIN:$PATH"
 MAIN_PORT="${PQ_MAIN_PORT:-5440}"; SBX_PORT="${PQ_SANDBOX_PORT:-5441}"; REDIS_PORT="${PQ_REDIS_PORT:-6390}"
 LOCALE=C; if locale -a 2>/dev/null | grep -qi "^C.utf-\?8$"; then LOCALE=C.UTF-8; fi
 as_pg() { if [ "$(id -u)" = 0 ]; then runuser -u postgres -- "$@"; else "$@"; fi; }
@@ -29,6 +35,7 @@ case "${1:-up}" in
     for n in main sandbox; do as_pg "$PGBIN/pg_ctl" -D "$D/$n" -m fast stop >/dev/null 2>&1 || true; done
     redis-cli -p "$REDIS_PORT" shutdown nosave 2>/dev/null || true ;;
   status) for n in main sandbox; do as_pg "$PGBIN/pg_ctl" -D "$D/$n" status | head -1 || true; done; redis-cli -p "$REDIS_PORT" ping ;;
+  bin) echo "$PGBIN" ;;
   reset) "$0" down; rm -rf "$D/main" "$D/sandbox"; "$0" up ;;
-  *) echo "usage: $0 up|down|status|reset" >&2; exit 2 ;;
+  *) echo "usage: $0 up|down|status|reset|bin" >&2; exit 2 ;;
 esac

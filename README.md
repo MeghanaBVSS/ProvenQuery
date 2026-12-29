@@ -131,7 +131,7 @@ git clone https://github.com/MeghanaBVSS/ProvenQuery.git
 cd ProvenQuery
 
 scripts/install-ubuntu.sh                                  # Ubuntu or WSL
-brew install uv node redis postgresql@17 pgvector && brew link --overwrite postgresql@17   # macOS
+brew install uv node redis postgresql@18 pgvector   # macOS
 
 scripts/start.sh
 ```
