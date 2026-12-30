@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from importlib.metadata import version
 import sys
 from pathlib import Path
 
@@ -22,6 +23,11 @@ def migrate() -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(prog="provenquery")
+    p.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {version('provenquery')}",
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("migrate", help="create or upgrade the metadata schema")
     seed = sub.add_parser("seed", help="generate the demo dataset and snapshot it")
