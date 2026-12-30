@@ -1,0 +1,36 @@
+name: Bug report
+description: Something fails or gives a wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a problem with a query, add the SQL and the CREATE TABLE statements. Remove private data first.
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How do you run it?
+      options: [scripts/start.sh or scripts/dev.sh, Docker Compose, GitHub Codespaces, Other]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Commit and operating system
+      placeholder: 14bb28b, Ubuntu 24.04
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Without Docker they are in .local/app.log. Remove passwords and keys.
+      render: text

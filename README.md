@@ -221,6 +221,10 @@ There are 132 unit, 75 integration and 11 browser tests. [CI](.github/workflows/
 
 Python 3.12, FastAPI, LangGraph, Celery, Redis, SQLGlot, PostgreSQL 16, pgvector · Next.js, TypeScript, Tailwind, shadcn/ui, Framer Motion, Recharts, Monaco · Docker Compose, GitHub Actions, Pytest, Playwright
 
+## Contributing
+
+Contributions are welcome. The unit tests need only uv and Python 3.12, no database. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks and how to add a rewrite rule. Report security problems [privately](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE)
