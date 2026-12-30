@@ -487,12 +487,14 @@ def case_folding(tree: exp.Expr, catalog: Catalog) -> Iterator[Rewrite]:
     new, name = tree.copy(), None
     for sc in scopes(new, catalog):
         for eq in list(sc.local(exp.EQ)):
-            if isinstance(eq.this, exp.Lower) and (r := sc.column(eq.this.this)) and _string(eq.expression):
+            if isinstance(eq.this, (exp.Lower, exp.Upper)) and (r := sc.column(eq.this.this)) and _string(eq.expression):
+                function = "LOWER" if isinstance(eq.this, exp.Lower) else "UPPER"
+                case = "lower" if function == "LOWER" else "upper"
                 eq.set("this", eq.this.this.copy())
                 name = r[2].name
     if name:
-        yield Rewrite("drop_case_folding", f"Compare {name} without LOWER()", new, f"If {name} is always stored in lower case, LOWER() is redundant and blocks a plain index.",
-                      "Plain index equality lookup", ["Misses rows stored with capital letters"], sound=False, weight=0.45)  # fmt: skip
+        yield Rewrite("drop_case_folding", f"Compare {name} without {function}()", new, f"If {name} is always stored in {case} case, {function}() is redundant and blocks a plain index.",
+                      "Plain index equality lookup", [f"Misses rows stored with {'capital' if case == 'lower' else 'lower'} letters"], sound=False, weight=0.45)  # fmt: skip
 
 
 def join_elimination(tree: exp.Expr, catalog: Catalog) -> Iterator[Rewrite]:
