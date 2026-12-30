@@ -1,0 +1,30 @@
+name: Rewrite rule
+description: Suggest a new rule, or a query shape that an existing rule misses
+labels: [enhancement]
+body:
+  - type: textarea
+    id: before
+    attributes:
+      label: Slow query
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: Rewritten query
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: When does it return the same rows?
+      description: Think about NULLs, duplicates, empty tables and ties. "Not always" is a fine answer, because the audit tests it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it faster?
+      description: Plans or timings help if you have them.
