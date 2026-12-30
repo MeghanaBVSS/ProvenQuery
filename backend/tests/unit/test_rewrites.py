@@ -56,6 +56,14 @@ def test_left_join_keeps_groups_without_children(catalog: Catalog) -> None:
     assert "COALESCE" in sql_of(r)  # COUNT over no rows is 0 and not NULL
 
 
+def test_upper_case_folding_is_speculative_and_described_as_upper(catalog: Catalog) -> None:
+    rewrite = run("SELECT id FROM customers WHERE upper(email) = 'A@B.C'", catalog)["drop_case_folding"]
+    assert rewrite.sound is False
+    assert "UPPER()" in rewrite.title and "LOWER()" not in rewrite.title
+    assert "UPPER()" in rewrite.hypothesis and "LOWER()" not in rewrite.hypothesis
+    assert "email = 'A@B.C'" in sql_of(rewrite)
+
+
 def test_aggregate_having_is_not_moved(catalog: Catalog) -> None:
     assert "having_to_where" not in run("SELECT customer_id FROM orders GROUP BY customer_id HAVING count(*) > 3", catalog)
 
